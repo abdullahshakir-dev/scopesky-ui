@@ -28,7 +28,8 @@ const shared: Record<string, string> = {
   onAction: "Called when the user presses the action button.",
   actionText: "Label of the action button.",
   cancelText: "Label of the cancel button.",
-  getRowId: "Returns a stable id for a row. Defaults to row.id, then the index.",
+  getRowId:
+    "Returns a stable id for a row. Defaults to row.id, then the index.",
   columns: "Column definitions.",
   defaultValue: "Starting value when you don't control it.",
   disabled: "Prevents interaction and dims the control.",
@@ -37,7 +38,8 @@ const shared: Record<string, string> = {
   selected: "Shows the selected state.",
   onSelect: "Called when the user selects it.",
   footer: "Content for the footer, usually the action buttons.",
-  onOpenChange: "Called with false when the user closes it (Escape, overlay click or close button).",
+  onOpenChange:
+    "Called with false when the user closes it (Escape, overlay click or close button).",
   open: "Whether it is shown (controlled).",
   trigger: "The element that opens it.",
   icon: "Icon element, for example <Plus /> from @scopesky/ui/icons.",
@@ -49,12 +51,15 @@ const shared: Record<string, string> = {
 };
 
 const specific: Record<string, string> = {
-  "Button.size": "Height: 32 / 40 / 48 / 64px. Icon-only buttons are square at that size.",
+  "Button.size":
+    "Height: 32 / 40 / 48 / 64px. Icon-only buttons are square at that size.",
   "MenuButton.kind": "Visual emphasis of the button.",
-  "MultiSelect.label": "Visible label above the field, also the accessible name.",
+  "MultiSelect.label":
+    "Visible label above the field, also the accessible name.",
   "Dropdown.label": "Visible label above the field, also the accessible name.",
   "Checkbox.disabled": "Prevents interaction and dims the checkbox.",
-  "Notification.onClose": "Shows a close button and calls this when it is pressed.",
+  "Notification.onClose":
+    "Shows a close button and calls this when it is pressed.",
   "Modal.size": "Width of the dialog.",
   "DataTable.title": "Title above the table.",
   "DataTable.description": "Supporting text under the title.",
@@ -62,40 +67,51 @@ const specific: Record<string, string> = {
   "Tag.children": "Tag text.",
   "Tag.type": "Color of the tag.",
   "Avatar.size": "28, 36 or 48 px.",
-  "Marker.variant": "'divider' is a centred line with text, 'status' a green pill, 'system' a muted note.",
+  "Marker.variant":
+    "'divider' is a centred line with text, 'status' a green pill, 'system' a muted note.",
   "Button.icon": "Icon shown after the label, or alone when iconOnly is set.",
-  "Button.iconOnly": "Square icon-only button. Pass the label as children: it becomes the tooltip and accessible name.",
+  "Button.iconOnly":
+    "Square icon-only button. Pass the label as children: it becomes the tooltip and accessible name.",
   "Button.full": "Stretches the button to the full width of its container.",
   "Link.icon": "Icon shown after the link text.",
-  "MenuButton.items": "Menu entries: { label, shortcut?, danger?, disabled?, divider? }.",
-  "OverflowMenu.items": "Menu entries: { label, shortcut?, danger?, disabled?, divider? }.",
+  "MenuButton.items":
+    "Menu entries: { label, shortcut?, danger?, disabled?, divider? }.",
+  "OverflowMenu.items":
+    "Menu entries: { label, shortcut?, danger?, disabled?, divider? }.",
   "OverflowMenu.label": "Accessible name of the trigger button.",
   "OverflowMenu.align": "Which edge of the trigger the menu lines up with.",
-  "OverflowMenu.vertical": "Shows a vertical (⋮) icon instead of a horizontal (⋯) one.",
+  "OverflowMenu.vertical":
+    "Shows a vertical (⋮) icon instead of a horizontal (⋯) one.",
   "CopyButton.value": "Text copied to the clipboard.",
   "CopyButton.label": "Tooltip and accessible name before copying.",
   "ButtonGroup.options": "Labels of the buttons in the group.",
   "ButtonGroup.value": "The pressed option.",
   "ButtonGroup.label": "Accessible name of the group.",
   "ToggleButton.onPressedChange": "Called with the new pressed state.",
-  "ToggleButton.label": "Tooltip and accessible name (the button shows only an icon).",
+  "ToggleButton.label":
+    "Tooltip and accessible name (the button shows only an icon).",
   "ToggleButton.children": "The icon to show.",
   "TextInput.leading": "Element shown before the text, such as an icon.",
   "TextInput.trailing": "Element shown after the text, such as a button.",
   "PasswordInput.leading": "Element shown before the text, such as an icon.",
   "NumberInput.defaultValue": "Starting number.",
-  "Search.expandable": "Starts as an icon button and expands into a field when clicked.",
+  "Search.expandable":
+    "Starts as an icon button and expands into a field when clicked.",
   "ComboBox.options": "Choices to filter as the user types.",
   "MultiSelect.options": "Choices the user can tick.",
   "Slider.defaultValue": "Starting value.",
-  "Slider.unit": "Unit shown after the number, such as \"%\".",
+  "Slider.unit": 'Unit shown after the number, such as "%".',
   "FileUploader.title": "Heading above the drop zone.",
   "FileUploader.note": "Rules for the files, shown under the title.",
   "FormGroup.children": "The fields in the group.",
-  "FluidInput.invalid": "Error message. When set, the field shows the error state.",
-  "InputGroup.children": "The input element, for example <input className=\"…\" />.",
-  "InputGroup.prefix": "Element or text attached before the input, such as a currency.",
-  "InputGroup.suffix": "Element or text attached after the input, such as a unit.",
+  "FluidInput.invalid":
+    "Error message. When set, the field shows the error state.",
+  "InputGroup.children":
+    'The input element, for example <input className="…" />.',
+  "InputGroup.prefix":
+    "Element or text attached before the input, such as a currency.",
+  "InputGroup.suffix":
+    "Element or text attached after the input, such as a unit.",
   "InputOTP.length": "Number of digit boxes.",
   "Checkbox.checked": "Whether it is ticked (controlled).",
   "RadioGroup.value": "The selected option.",
@@ -105,7 +121,8 @@ const specific: Record<string, string> = {
   "ContentSwitcher.options": "Labels of the segments.",
   "ContentSwitcher.value": "The selected segment.",
   "ContentSwitcher.label": "Accessible name of the switcher.",
-  "Notification.variant": "'inline' sits in the page flow; 'toast' floats with a time stamp.",
+  "Notification.variant":
+    "'inline' sits in the page flow; 'toast' floats with a time stamp.",
   "Modal.heading": "Title of the modal.",
   "Modal.children": "Body content.",
   "Modal.label": "Small label above the heading, such as the section name.",
@@ -114,13 +131,15 @@ const specific: Record<string, string> = {
   "ProgressIndicator.current": "Index of the current step, starting at 0.",
   "Loading.size": "'large' for page loads, 'small' inside controls.",
   "Loading.label": "Text announced to screen readers.",
-  "Skeleton.className": "Tailwind classes for the placeholder's size and shape, for example \"h-4 w-40\".",
+  "Skeleton.className":
+    'Tailwind classes for the placeholder\'s size and shape, for example "h-4 w-40".',
   "Tooltip.children": "The element that shows the tooltip on hover or focus.",
   "Tooltip.side": "Whether the tooltip shows above or below.",
   "Toggletip.label": "Accessible name of the info button.",
   "Toggletip.children": "Content shown when the user opens it.",
   "DefinitionTooltip.term": "The underlined term that shows the definition.",
-  "Popover.trigger": "Render function for the trigger. Spread the given props onto your button.",
+  "Popover.trigger":
+    "Render function for the trigger. Spread the given props onto your button.",
   "Popover.children": "Content of the popover.",
   "Popover.label": "Accessible name of the popover dialog.",
   "Empty.icon": "Icon shown in the circle above the title.",
@@ -129,17 +148,21 @@ const specific: Record<string, string> = {
   "UIShell.product": "Product name shown in bold in the header.",
   "UIShell.portal": "Portal or section name shown after the product.",
   "Tabs.label": "Accessible name of the tab list.",
-  "Tabs.variant": "'line' underlines the selected tab; 'contained' uses a filled segment.",
+  "Tabs.variant":
+    "'line' underlines the selected tab; 'contained' uses a filled segment.",
   "Pagination.total": "Total number of items.",
   "Pagination.pageSizes": "Choices for items per page.",
   "PaginationNav.pages": "Total number of pages.",
-  "ContextMenuArea.items": "Menu entries: { label, shortcut?, danger?, disabled?, divider? }.",
-  "ContextMenuArea.children": "The area that opens the menu on right-click or Shift + F10.",
+  "ContextMenuArea.items":
+    "Menu entries: { label, shortcut?, danger?, disabled?, divider? }.",
+  "ContextMenuArea.children":
+    "The area that opens the menu on right-click or Shift + F10.",
   "Menubar.menus": "Top-level menus: { label, items }.",
   "DataTable.selectable": "Adds row checkboxes and a batch action bar.",
   "DataTable.zebra": "Shades every other row.",
   "DataTable.tone": "Header color: 'grey' or ScopeSky 'sky' blue.",
-  "StructuredList.selectable": "Lets the user pick one row, like a radio group.",
+  "StructuredList.selectable":
+    "Lets the user pick one row, like a radio group.",
   "ContainedList.items": "Entries in the list.",
   "ContainedList.action": "Element in the list header, such as an Add button.",
   "List.items": "Entries. Use { text, children } for a nested list.",
@@ -147,20 +170,23 @@ const specific: Record<string, string> = {
   "Tile.body": "Supporting text under the title.",
   "Tile.variant": "'base', 'clickable' (a link), 'selectable' or 'expandable'.",
   "Tile.selected": "Selected state for the selectable variant.",
-  "Accordion.flush": "Removes the side padding so it lines up with the text around it.",
+  "Accordion.flush":
+    "Removes the side padding so it lines up with the text around it.",
   "Tag.onDismiss": "Shows a close button and calls this when it is pressed.",
   "CodeSnippet.code": "The code to show and copy.",
   "Attachment.name": "File name.",
   "Attachment.meta": "Size or type, shown under the name.",
-  "Attachment.kind": "'image' shows an image thumbnail; 'file' a document icon.",
+  "Attachment.kind":
+    "'image' shows an image thumbnail; 'file' a document icon.",
   "Attachment.progress": "Upload progress from 0 to 100. Hidden when done.",
-  "Avatar.name": "Person's name. Used for the initials and the accessible name.",
+  "Avatar.name":
+    "Person's name. Used for the initials and the accessible name.",
   "Avatar.status": "Presence dot in the corner.",
   "Avatar.src": "Photo URL. Initials show when missing.",
   "BarChart.label": "Accessible description of the chart.",
   "Item.media": "Icon or avatar at the start.",
   "Item.actions": "Buttons at the end.",
-  "Kbd.children": "Key name, such as \"Ctrl\" or \"K\".",
+  "Kbd.children": 'Key name, such as "Ctrl" or "K".',
   "Drawer.children": "Body content.",
   "HoverCard.trigger": "The element that shows the card on hover or focus.",
   "HoverCard.children": "Card content.",
@@ -173,60 +199,84 @@ const specific: Record<string, string> = {
   "Bubble.tone": "'error' marks a message that failed to send.",
   "Marker.children": "Text of the marker, such as a date or status.",
   "Message.name": "Sender's name.",
-  "Message.time": "Time stamp, such as \"09:30\".",
+  "Message.time": 'Time stamp, such as "09:30".',
   "Message.children": "The message content, usually a Bubble.",
   "Message.footer": "Shows copy and helpful buttons under the message.",
-  "MessageScroller.children": "The messages. It scrolls to the newest and offers a jump-to-latest button.",
+  "MessageScroller.children":
+    "The messages. It scrolls to the newest and offers a jump-to-latest button.",
   "Tabs.tabs": "Tabs: { id?, label, content, disabled? }.",
   "Tabs.value": "Id of the open tab (a tab's id, or its index as text).",
-  "Breadcrumb.items": "Path from the top level to the current page: strings or { label, href?, onClick? }.",
-  "Command.groups": "Groups of commands: { heading, items: { label, icon?, shortcut?, keywords?, onSelect? }[] }.",
-  "NavigationMenu.items": "Top-level entries: { label, href?, links? }. Entries with links open a panel of { title, body?, href }.",
+  "Breadcrumb.items":
+    "Path from the top level to the current page: strings or { label, href?, onClick? }.",
+  "Command.groups":
+    "Groups of commands: { heading, items: { label, icon?, shortcut?, keywords?, onSelect? }[] }.",
+  "NavigationMenu.items":
+    "Top-level entries: { label, href?, links? }. Entries with links open a panel of { title, body?, href }.",
   "TreeView.nodes": "Tree data: { id?, label, children? }.",
-  "TreeView.defaultExpanded": "Ids of folders open at the start. A node's id is its id, or its labels joined with \"/\".",
+  "TreeView.defaultExpanded":
+    'Ids of folders open at the start. A node\'s id is its id, or its labels joined with "/".',
   "Accordion.items": "Sections: { id?, title, body, disabled? }.",
-  "Accordion.value": "Ids of the open sections (an item's id, or its index as text).",
+  "Accordion.value":
+    "Ids of the open sections (an item's id, or its index as text).",
   "Tag.selected": "Selected state for filter tags (with onSelectedChange).",
   "Tag.onSelectedChange": "Makes the tag a toggle button for filtering.",
   "Carousel.slides": "Slides: { title, body? }.",
-  "Trace.steps": "Steps: { label, detail?, state: 'done' | 'running' | 'pending' }.",
+  "Trace.steps":
+    "Steps: { label, detail?, state: 'done' | 'running' | 'pending' }.",
   "Tile.onSelectedChange": "Called when the selectable tile is pressed.",
   "Tile.children": "Content shown when the expandable tile is open.",
   "Tile.href": "Link target for the clickable variant.",
-  "Notification.actionText": "Label of an action button, such as \"Try again\". Shown with onAction.",
+  "Notification.actionText":
+    'Label of an action button, such as "Try again". Shown with onAction.',
   "Notification.timestamp": "Toasts: when it happened.",
-  "Modal.onOpenChange": "Called with false when the user closes the modal (Escape, overlay, close or secondary button).",
+  "Modal.onOpenChange":
+    "Called with false when the user closes the modal (Escape, overlay, close or secondary button).",
   "Modal.primaryText": "Label of the main footer button.",
-  "Modal.secondaryText": "Label of the secondary footer button. It closes the modal.",
-  "Modal.onPrimaryClick": "Runs the main action. Close the modal yourself when it's done. Without it, the button just closes.",
-  "Modal.onSecondaryClick": "Runs before the modal closes from the secondary button.",
+  "Modal.secondaryText":
+    "Label of the secondary footer button. It closes the modal.",
+  "Modal.onPrimaryClick":
+    "Runs the main action. Close the modal yourself when it's done. Without it, the button just closes.",
+  "Modal.onSecondaryClick":
+    "Runs before the modal closes from the secondary button.",
   "Modal.formId": "Makes the primary button submit the form with this id.",
-  "AlertDialog.onAction": "Runs the confirmed action. If it returns a promise, the dialog waits and stays open if it rejects.",
+  "AlertDialog.onAction":
+    "Runs the confirmed action. If it returns a promise, the dialog waits and stays open if it rejects.",
   "AlertDialog.cancelText": "Label of the cancel button. It gets focus first.",
   "AlertDialog.actionText": "Label of the confirm button.",
   "Collapsible.preview": "Content that always shows.",
   "Collapsible.children": "Content shown when expanded.",
   "StructuredList.columns": "Columns: { key, header, cell? }.",
-  "StructuredList.rows": "Rows of any shape; each column reads row[key] unless it has a cell function.",
-  "DataTable.columns": "Columns: { key, header, value?, cell?, sortable?, align? }. value is what sorting and filtering use.",
+  "StructuredList.rows":
+    "Rows of any shape; each column reads row[key] unless it has a cell function.",
+  "DataTable.columns":
+    "Columns: { key, header, value?, cell?, sortable?, align? }. value is what sorting and filtering use.",
   "DataTable.data": "Rows of any shape.",
-  "DataTable.batchActions": "Buttons shown while rows are selected. Gets the selected rows and a clear function.",
-  "DataTable.manual": "Shows data as given and only reports filter / sort changes, for server-side tables.",
+  "DataTable.batchActions":
+    "Buttons shown while rows are selected. Gets the selected rows and a clear function.",
+  "DataTable.manual":
+    "Shows data as given and only reports filter / sort changes, for server-side tables.",
   "DataTable.loading": "Shows placeholder rows.",
   "BarChart.data": "Rows of any shape, one bar group each.",
   "BarChart.categoryKey": "Field with each group's label (the x axis).",
   "BarChart.series": "Bars per group: { key, label, color? }.",
   "AILabel.children": "The explanation shown when the user opens it.",
-  "FileUploader.value": "Listed files: { id, file, status, error?, progress? }. Update status as your upload runs.",
-  "FileUploader.onFilesAdded": "Called with the files that passed the checks. Start your uploads here.",
+  "FileUploader.value":
+    "Listed files: { id, file, status, error?, progress? }. Update status as your upload runs.",
+  "FileUploader.onFilesAdded":
+    "Called with the files that passed the checks. Start your uploads here.",
   "FileUploader.maxSize": "Largest allowed file, in bytes.",
-  "FileUploader.accept": "Allowed types, like the native accept attribute: \".pdf,image/*\".",
+  "FileUploader.accept":
+    'Allowed types, like the native accept attribute: ".pdf,image/*".',
   "UIShell.navItems": "Side navigation entries: { id?, label, href? }.",
   "UIShell.actions": "Header buttons, for example <UIShellAction>.",
-  "TimePicker.value": "24-hour \"HH:mm\", or null.",
+  "TimePicker.value": '24-hour "HH:mm", or null.',
   "DatePicker.name": "Adds a hidden input with the date as yyyy-mm-dd.",
 };
 
-export function describeProp(component: string, prop: string, fallback?: string) {
+export function describeProp(
+  component: string,
+  prop: string,
+  fallback?: string,
+) {
   return specific[`${component}.${prop}`] ?? fallback ?? shared[prop] ?? "";
 }

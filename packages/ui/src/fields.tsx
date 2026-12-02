@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type FormHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
   type Ref,
@@ -23,10 +24,12 @@ import {
   ChevronRight,
   CircleAlert,
   Clock,
+  ChevronUp,
   Eye,
   EyeOff,
+  FileText,
+  Lock,
   Minus,
-  Plus,
   Search as SearchIcon,
   Upload,
   X,
@@ -64,34 +67,44 @@ export interface FieldShellProps {
   counter?: ReactNode;
   children: ReactNode;
   hideLabel?: boolean;
+  /** Adds a red asterisk after the label. */
+  required?: boolean;
   className?: string;
 }
 
+/** Small square button that sits inside a field (clear, show password, steppers). */
+export const miniButton = "inline-grid size-8 shrink-0 place-items-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-[110ms] hover:bg-layer-hover hover:text-ink active:scale-90 focus-visible:outline-offset-[-2px] disabled:pointer-events-none";
+
 /** Label, helper / error text and spacing around a field. Use it to build your own fields. */
-export function FieldShell({ id, label, helper, invalid, warn, disabled, counter, children, hideLabel, className }: FieldShellProps) {
+export function FieldShell({ id, label, helper, invalid, warn, disabled, counter, children, hideLabel, required, className }: FieldShellProps) {
   return (
-    <div className={cn("flex w-full flex-col gap-2", disabled && "opacity-60", className)}>
+    <div className={cn("flex w-full flex-col gap-1.5", disabled && "opacity-55", className)}>
       {(label || counter) && (
-        <div className={cn("flex items-baseline justify-between", hideLabel && "sr-only")}>
+        <div className={cn("mb-0.5 flex items-baseline justify-between gap-2", hideLabel && "sr-only")}>
           {label && (
-            <label htmlFor={id} className="text-xs text-ink-2">
+            <label htmlFor={id} className="text-sm font-medium text-heading">
               {label}
+              {required && (
+                <span aria-hidden className="ms-1.5 text-danger">
+                  *
+                </span>
+              )}
             </label>
           )}
-          {counter && <span className="text-xs text-ink-2">{counter}</span>}
+          {counter && <span className="ms-auto text-sm tabular-nums text-heading">{counter}</span>}
         </div>
       )}
       {children}
       {invalid ? (
-        <p id={`${id}-msg`} className="text-xs text-danger-text">
+        <p id={`${id}-msg`} className="text-xs text-danger-text animate-msg-in">
           {invalid}
         </p>
       ) : warn ? (
-        <p id={`${id}-msg`} className="text-xs text-ink">
+        <p id={`${id}-msg`} className="text-xs text-warning-text animate-msg-in">
           {warn}
         </p>
       ) : helper ? (
-        <p id={`${id}-msg`} className="text-xs text-ink-2">
+        <p id={`${id}-msg`} className="text-xs text-ink-3">
           {helper}
         </p>
       ) : null}
@@ -101,17 +114,13 @@ export function FieldShell({ id, label, helper, invalid, warn, disabled, counter
 
 const fieldBox = (invalid?: boolean, warn?: boolean) =>
   cn(
-    "relative flex w-full items-center rounded-box border bg-field text-sm text-ink transition-colors",
-    "focus-within:border-focus focus-within:outline-2 focus-within:outline-offset-[-2px] focus-within:outline-focus",
-    invalid
-      ? "border-danger outline-2 outline-offset-[-2px] outline-danger"
-      : warn
-        ? "border-warning-strong"
-        : "border-line-2 hover:border-line-strong",
+    "field-line relative flex w-full items-center rounded-box border bg-field text-sm text-ink transition-[background-color,border-color] duration-[110ms] ease-standard hover:bg-field-hover focus-within:bg-bg",
+    "[&_input:focus-visible]:outline-none [&_textarea:focus-visible]:outline-none",
+    invalid ? "field-invalid border-danger-border" : warn ? "border-warning-strong" : "border-field-border",
   );
 
 const inputCls =
-  "h-full w-full min-w-0 bg-transparent px-4 text-sm text-ink placeholder:text-placeholder focus:outline-none disabled:cursor-not-allowed";
+  "h-full w-full min-w-0 bg-transparent px-3 text-sm text-ink placeholder:text-placeholder focus:outline-none disabled:cursor-not-allowed";
 
 const describedBy = (id: string, ...msgs: unknown[]) => (msgs.some(Boolean) ? `${id}-msg` : undefined);
 
@@ -128,56 +137,115 @@ export interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   hideLabel?: boolean;
   trailing?: ReactNode;
   leading?: ReactNode;
+  /** With maxLength: shows a "12/60" counter beside the label. */
+  showCount?: boolean;
 }
 
 /** A text field. Every native input prop (value, onChange, name, ref …) passes through to the <input>. */
 export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
-  { label, helper, invalid, warn, size = "md", hideLabel, trailing, leading, id: idProp, className, ...rest },
+  { label, helper, invalid, warn, size = "md", hideLabel, trailing, leading, showCount, id: idProp, className, onChange, ...rest },
   ref,
 ) {
   const auto = useId();
   const id = idProp ?? auto;
+  const [len, setLen] = useState(() => String(rest.defaultValue ?? "").length);
+  const count = rest.value !== undefined && rest.value !== null ? String(rest.value).length : len;
   return (
-    <FieldShell id={id} label={label} helper={helper} invalid={invalid} warn={warn} disabled={rest.disabled} hideLabel={hideLabel} className={className}>
-      <div className={cn(fieldBox(!!invalid, !!warn), h[size])}>
-        {leading && <span className="ps-3 text-ink-2 [&>svg]:size-4">{leading}</span>}
+    <FieldShell
+      id={id}
+      label={label}
+      helper={helper}
+      invalid={invalid}
+      warn={warn}
+      disabled={rest.disabled}
+      hideLabel={hideLabel}
+      required={rest.required}
+      counter={showCount && rest.maxLength ? `${count}/${rest.maxLength}` : undefined}
+      className={className}
+    >
+      <div className={cn(fieldBox(!!invalid, !!warn), h[size], rest.readOnly && "border-dashed !bg-transparent after:hidden")}>
+        {leading && <span className="flex shrink-0 ps-3 text-ink-3 [&>svg]:size-4">{leading}</span>}
         <input
           ref={ref}
           id={id}
           aria-invalid={!!invalid || undefined}
           aria-describedby={describedBy(id, invalid, warn, helper)}
           className={cn(inputCls, !!leading && "ps-2")}
+          onChange={(e) => {
+            setLen(e.target.value.length);
+            onChange?.(e);
+          }}
           {...rest}
         />
         {!!invalid && <CircleAlert aria-hidden className="me-3 size-4 shrink-0 text-danger" />}
-        {!invalid && !!warn && <AlertTriangle aria-hidden className="me-3 size-4 shrink-0 fill-warning text-ink" />}
+        {!invalid && !!warn && <AlertTriangle aria-hidden className="me-3 size-4 shrink-0 text-warning-strong" />}
         {trailing}
       </div>
     </FieldShell>
   );
 });
 
-export const PasswordInput = forwardRef<HTMLInputElement, Omit<TextInputProps, "type" | "trailing">>(function PasswordInput(props, ref) {
+export interface PasswordInputProps extends Omit<TextInputProps, "type" | "trailing"> {
+  /** For new passwords: shows the rules being met and a four-step strength meter. */
+  showStrength?: boolean;
+}
+
+const pwRules = [(s: string) => s.length >= 8, (s: string) => /[a-z]/.test(s) && /[A-Z]/.test(s), (s: string) => /\d/.test(s), (s: string) => /[^A-Za-z0-9]/.test(s)];
+
+export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput({ showStrength, onChange, helper, ...props }, ref) {
   const m = useMessages();
   const [show, setShow] = useState(false);
+  const [pw, setPw] = useState(String(props.value ?? props.defaultValue ?? ""));
+  const met = pwRules.map((r) => r(pw));
+  const score = pw ? met.filter(Boolean).length : 0;
+  const names = [m.pwRuleLength, m.pwRuleCase, m.pwRuleNumber, m.pwRuleSymbol];
+  const meter = ["bg-danger", "bg-warning", "bg-accent", "bg-success"][score - 1];
   return (
-    <TextInput
-      {...props}
-      ref={ref}
-      type={show ? "text" : "password"}
-      trailing={
-        <button
-          type="button"
-          onClick={() => setShow((s) => !s)}
-          disabled={props.disabled}
-          aria-label={show ? m.hidePassword : m.showPassword}
-          title={show ? m.hidePassword : m.showPassword}
-          className="flex h-full w-10 shrink-0 items-center justify-center text-ink-2 hover:text-ink focus-visible:outline-offset-[-2px]"
-        >
-          {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-        </button>
-      }
-    />
+    <div className="flex w-full flex-col gap-1.5">
+      <TextInput
+        {...props}
+        ref={ref}
+        type={show ? "text" : "password"}
+        dir="ltr"
+        leading={props.leading ?? <Lock />}
+        helper={showStrength ? `${m.pwStrength}: ${score ? m.pwLevels[score - 1] : "—"}` : helper}
+        onChange={(e) => {
+          setPw(e.target.value);
+          onChange?.(e);
+        }}
+        trailing={
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            disabled={props.disabled}
+            aria-pressed={show}
+            aria-label={show ? m.hidePassword : m.showPassword}
+            title={show ? m.hidePassword : m.showPassword}
+            className={cn("inline-grid size-8 shrink-0 place-items-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-[110ms] hover:bg-layer-hover hover:text-ink active:scale-90 focus-visible:outline-offset-[-2px] disabled:pointer-events-none", "me-1 active:[&>svg]:scale-y-[.2] [&>svg]:transition-transform")}
+          >
+            {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          </button>
+        }
+      />
+      {showStrength && (
+        <>
+          <ul className="m-0 grid list-none gap-1 p-0 text-[12.5px] text-ink-3">
+            {names.map((n, i) => (
+              <li key={i} className={cn("flex items-center gap-2 transition-colors", met[i] && "text-success-text")}>
+                <Check aria-hidden className={cn("size-3.5 transition-[opacity,transform] duration-150 ease-spring", met[i] ? "scale-[1.15] opacity-100" : "opacity-35")} />
+                <span>{n}</span>
+                <span className="sr-only">{met[i] ? m.pwRuleMet : m.pwRuleNotMet}</span>
+              </li>
+            ))}
+          </ul>
+          <div aria-hidden className="mt-0.5 grid grid-cols-4 gap-1">
+            {[0, 1, 2, 3].map((i) => (
+              <i key={i} className={cn("h-1 rounded-sm transition-colors duration-[240ms] ease-standard", i < score ? meter : "bg-layer-hover")} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
   );
 });
 
@@ -207,6 +275,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
       invalid={invalid}
       hideLabel={hideLabel}
       disabled={rest.disabled}
+      required={rest.required}
       className={className}
       counter={maxCount ? `${count}/${maxCount}` : undefined}
     >
@@ -224,7 +293,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
           }}
           aria-invalid={!!invalid || undefined}
           aria-describedby={describedBy(id, invalid, helper)}
-          className="w-full resize-y bg-transparent px-4 py-3 text-sm text-ink placeholder:text-placeholder focus:outline-none disabled:cursor-not-allowed"
+          className="min-h-24 w-full resize-y bg-transparent px-3 py-2.5 text-sm leading-normal text-ink placeholder:text-placeholder focus:outline-none disabled:cursor-not-allowed"
           {...rest}
         />
       </div>
@@ -279,24 +348,18 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
             setV(Number.isNaN(n) ? null : n);
             onChange?.(e);
           }}
-          className={cn(inputCls, "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none")}
+          className={cn(inputCls, "tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none")}
           {...rest}
         />
-        {[
-          { icon: <Minus className="size-4" />, d: -step, label: m.decrease },
-          { icon: <Plus className="size-4" />, d: step, label: m.increase },
-        ].map((b) => (
-          <button
-            key={b.d}
-            type="button"
-            aria-label={b.label}
-            disabled={disabled}
-            onClick={() => setV(clamp((v ?? 0) + b.d))}
-            className="flex h-full w-10 shrink-0 items-center justify-center border-s border-line text-ink hover:bg-field-hover focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed"
-          >
-            {b.icon}
+        <span className="flex items-center gap-0.5 pe-1">
+          <button type="button" tabIndex={-1} aria-label={m.decrease} disabled={disabled || (min !== undefined && (v ?? 0) <= min)} onClick={() => setV(clamp((v ?? 0) - step))} className="inline-grid size-8 shrink-0 place-items-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-[110ms] hover:bg-layer-hover hover:text-ink active:scale-90 focus-visible:outline-offset-[-2px] disabled:pointer-events-none">
+            <ChevronDown className="size-4" />
           </button>
-        ))}
+          <span aria-hidden className="h-4 w-px bg-line" />
+          <button type="button" tabIndex={-1} aria-label={m.increase} disabled={disabled || (max !== undefined && (v ?? 0) >= max)} onClick={() => setV(clamp((v ?? 0) + step))} className="inline-grid size-8 shrink-0 place-items-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-[110ms] hover:bg-layer-hover hover:text-ink active:scale-90 focus-visible:outline-offset-[-2px] disabled:pointer-events-none">
+            <ChevronUp className="size-4" />
+          </button>
+        </span>
       </div>
     </FieldShell>
   );
@@ -403,7 +466,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const noValue = rest.value === undefined && rest.defaultValue === undefined;
   return (
     <FieldShell id={id} label={label} helper={helper} invalid={invalid} hideLabel={hideLabel} disabled={rest.disabled} className={className}>
-      <div className={cn(fieldBox(!!invalid), "h-10")}>
+      <div className={cn(fieldBox(!!invalid), "h-10 [&:has(select:open)>svg]:rotate-180")}>
         <select
           ref={ref}
           id={id}
@@ -414,7 +477,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
             onValueChange?.(e.target.value);
             onChange?.(e);
           }}
-          className="h-full w-full appearance-none bg-transparent px-4 pe-10 text-sm text-ink focus:outline-none disabled:cursor-not-allowed"
+          className="select-picker h-full w-full cursor-pointer bg-transparent px-3 pe-9 text-sm text-ink focus:outline-none disabled:cursor-not-allowed"
           {...rest}
         >
           {placeholder !== undefined && (
@@ -428,7 +491,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
             </option>
           ))}
         </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute end-3 size-4 text-ink" />
+        <ChevronDown aria-hidden className="pointer-events-none absolute end-2.5 size-4 text-ink-2 transition-transform duration-150 ease-standard" />
       </div>
     </FieldShell>
   );
@@ -455,7 +518,7 @@ function Listbox({
       id={id}
       role="listbox"
       aria-multiselectable={multi || undefined}
-      className="absolute inset-x-0 top-full z-30 mt-1 max-h-60 overflow-auto rounded-box border border-line bg-layer-2 p-1 shadow-[0_8px_24px_rgb(15_23_42/0.12)] animate-pop"
+      className="absolute inset-x-0 top-full z-30 mt-1 max-h-60 overflow-auto rounded-box border border-line bg-layer-2 p-1 shadow-ui-3 animate-pop"
     >
       {options.length === 0 && <li className="px-4 py-3 text-sm text-ink-2">{m.noMatches}</li>}
       {options.map((o, i) => {
@@ -470,15 +533,15 @@ function Listbox({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => !o.disabled && onChoose(o)}
             className={cn(
-              "flex h-9 items-center gap-3 rounded-lg px-3 text-sm",
-              o.disabled ? "cursor-not-allowed text-placeholder" : "cursor-pointer text-ink-2 hover:bg-layer-hover hover:text-ink",
-              on && !multi && "bg-layer-selected text-ink",
-              i === active && "outline-2 outline-offset-[-2px] outline-focus",
+              "flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors duration-[70ms]",
+              o.disabled ? "cursor-not-allowed text-ink-3" : "cursor-pointer text-ink hover:bg-hover",
+              on && !multi && "font-semibold",
+              i === active && "bg-hover",
             )}
           >
             {multi && <CheckBoxGlyph checked={on} />}
             <span className="flex-1 truncate">{o.label}</span>
-            {on && !multi && <Check aria-hidden className="size-4 text-ink" />}
+            {on && !multi && <Check aria-hidden className="size-4 text-primary dark:text-link" />}
           </li>
         );
       })}
@@ -562,10 +625,11 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(function Dr
               choose(opts[active]);
             }
           }}
-          className={cn(fieldBox(!!invalid), "h-10 justify-between px-4 text-start focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed")}
+          data-open={open}
+          className={cn(fieldBox(!!invalid), "h-10 justify-between px-3 text-start focus-visible:outline-none disabled:cursor-not-allowed")}
         >
           <span className={cn("truncate", !current && "text-placeholder")}>{current?.label ?? placeholder ?? m.chooseOption}</span>
-          <ChevronDown aria-hidden className={cn("size-4 transition-transform", open && "rotate-180")} />
+          <ChevronDown aria-hidden className={cn("size-4 text-ink-2 transition-transform duration-150 ease-standard", open && "rotate-180")} />
         </button>
         {name && <input type="hidden" name={name} value={v ?? ""} />}
         {open && <Listbox id={`${id}-list`} options={opts} selected={v === null ? [] : [v]} active={active} onChoose={choose} />}
@@ -689,24 +753,26 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(funct
   const [active, setActive] = useState(-1);
   const ref2 = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   const toggle = (o: NormalizedOption) => setSel((s) => (s.includes(o.value) ? s.filter((x) => x !== o.value) : [...s, o.value]));
-  const labels = opts.filter((o) => sel.includes(o.value)).map((o) => o.label);
+  const chosen = opts.filter((o) => sel.includes(o.value));
   return (
-    <FieldShell id={id} label={label} helper={helper} invalid={invalid} disabled={disabled} hideLabel={hideLabel} className={className}>
+    <FieldShell id={id} label={label} helper={helper} invalid={invalid} disabled={disabled} hideLabel={hideLabel} required={required} className={className}>
       <div ref={ref2} className="relative">
-        <div className={cn(fieldBox(!!invalid), "h-10 gap-2 ps-4 pe-0")}>
-          {sel.length > 0 && !disabled && (
-            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-inverse ps-2 pe-1 text-xs text-inverse-ink">
-              {sel.length}
-              <button
-                type="button"
-                aria-label={m.clearAllSelected}
-                onClick={() => setSel([])}
-                className="inline-flex size-4 items-center justify-center rounded-full hover:bg-white/20"
-              >
-                <X className="size-3" />
-              </button>
+        <div data-open={open} className={cn(fieldBox(!!invalid), "min-h-10 flex-wrap gap-1 py-1 ps-2 pe-0")}>
+          {chosen.map((o) => (
+            <span key={o.value} className="inline-flex h-6 shrink-0 animate-pop items-center gap-1 rounded-full bg-primary ps-2.5 pe-1 text-xs font-medium text-white">
+              {o.label}
+              {!disabled && (
+                <button
+                  type="button"
+                  aria-label={m.remove(String(o.label))}
+                  onClick={() => toggle(o)}
+                  className="inline-flex size-4 items-center justify-center rounded-full transition-colors hover:bg-[color-mix(in_srgb,currentColor_15%,transparent)]"
+                >
+                  <X className="size-3" />
+                </button>
+              )}
             </span>
-          )}
+          ))}
           <button
             ref={ref}
             id={id}
@@ -734,10 +800,10 @@ export const MultiSelect = forwardRef<HTMLButtonElement, MultiSelectProps>(funct
                 toggle(opts[active]);
               }
             }}
-            className="flex h-full min-w-0 flex-1 items-center gap-2 pe-3 text-start focus:outline-none disabled:cursor-not-allowed"
+            className="flex h-[30px] min-w-20 flex-1 items-center gap-2 pe-3 ps-1 text-start focus:outline-none disabled:cursor-not-allowed"
           >
-            <span className={cn("flex-1 truncate", !labels.length && "text-placeholder")}>{labels.length ? labels.join(", ") : (placeholder ?? m.chooseOptions)}</span>
-            <ChevronDown aria-hidden className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
+            <span className={cn("flex-1 truncate text-placeholder", chosen.length && "sr-only")}>{chosen.length ? `${chosen.length}` : (placeholder ?? m.chooseOptions)}</span>
+            <ChevronDown aria-hidden className={cn("ms-auto size-4 shrink-0 text-ink-2 transition-transform duration-150 ease-standard", open && "rotate-180")} />
           </button>
         </div>
         {name && sel.map((s) => <input key={s} type="hidden" name={name} value={s} />)}
@@ -752,8 +818,8 @@ export function CheckBoxGlyph({ checked, indeterminate }: { checked: boolean; in
     <span
       aria-hidden
       className={cn(
-        "inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
-        checked || indeterminate ? "border-primary bg-primary text-white" : "border-line-strong bg-bg",
+        "inline-flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] transition-[background-color,border-color] duration-[110ms] ease-standard",
+        checked || indeterminate ? "border-primary bg-primary text-white" : "border-line-strong bg-bg group-hover:border-primary",
       )}
     >
       {indeterminate ? <Minus className="size-3" strokeWidth={3} /> : checked ? <Check className="size-3" strokeWidth={3} /> : null}
@@ -782,7 +848,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     if (local.current) local.current.indeterminate = !!indeterminate;
   }, [indeterminate]);
   return (
-    <label className={cn("group inline-flex cursor-pointer items-start gap-2 text-sm text-ink", disabled && "cursor-not-allowed opacity-50", className)}>
+    <label className={cn("group inline-flex cursor-pointer select-none items-start gap-2.5 text-sm leading-5 text-ink", disabled && "cursor-not-allowed text-ink-3 [&>span>span]:opacity-45", className)}>
       <input
         ref={setRef}
         type="checkbox"
@@ -795,7 +861,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         }}
         {...rest}
       />
-      <span className="mt-0.5 rounded-[2px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-focus">
+      <span className="mt-px rounded-[5px] peer-focus-visible:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--focus)]">
         <CheckBoxGlyph checked={c} indeterminate={indeterminate} />
       </span>
       <span className={cn(hideLabel && "sr-only")}>{label}</span>
@@ -833,10 +899,10 @@ export function RadioGroup({
   const [v, setV] = useControllableState<string | null>(value, defaultValue, onValueChange as (v: string | null) => void);
   return (
     <fieldset disabled={disabled} className={cn(disabled && "opacity-50", className)}>
-      <legend className="mb-2 text-xs text-ink-2">{legend}</legend>
+      <legend className="mb-2 text-sm font-medium text-heading">{legend}</legend>
       <div className={cn("flex gap-3", orientation === "vertical" ? "flex-col" : "flex-row flex-wrap gap-x-6")}>
         {normalizeOptions(options).map((o) => (
-          <label key={o.value} className={cn("inline-flex items-center gap-2 text-sm text-ink", o.disabled || disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer")}>
+          <label key={o.value} className={cn("group inline-flex select-none items-center gap-2.5 text-sm text-ink", o.disabled || disabled ? "cursor-not-allowed text-ink-3 [&>span]:opacity-45" : "cursor-pointer")}>
             <input
               type="radio"
               name={name}
@@ -850,12 +916,12 @@ export function RadioGroup({
             <span
               aria-hidden
               className={cn(
-                "inline-flex size-[18px] items-center justify-center rounded-full border-2 border-line-strong transition-colors",
-                "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-focus",
-                v === o.value && "border-ink",
+                "relative inline-flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] bg-bg transition-colors duration-[110ms] group-hover:border-primary",
+                "peer-focus-visible:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--focus)]",
+                v === o.value ? "border-primary" : "border-line-strong",
               )}
             >
-              {v === o.value && <span className="size-2 rounded-full bg-ink animate-fade" />}
+              <span className={cn("absolute inset-[3px] rounded-full bg-primary transition-transform duration-150 ease-spring", v === o.value ? "scale-100" : "scale-0")} />
             </span>
             {o.label}
           </label>
@@ -867,6 +933,8 @@ export function RadioGroup({
 
 export interface ToggleProps {
   label: ReactNode;
+  /** stacked: label above. inline: label beside the switch. chip: inline inside a pill-shaped cell. */
+  layout?: "stacked" | "inline" | "chip";
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
@@ -882,15 +950,22 @@ export interface ToggleProps {
 }
 
 export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(
-  { label, checked, defaultChecked = false, onCheckedChange, onText, offText, size = "md", disabled, hideLabel, name, value = "on", className },
+  { label, layout = "stacked", checked, defaultChecked = false, onCheckedChange, onText, offText, size = "md", disabled, hideLabel, name, value = "on", className },
   ref,
 ) {
   const m = useMessages();
   const id = useId();
   const [c, setC] = useControllableState(checked, defaultChecked, onCheckedChange);
   return (
-    <div className={cn("flex flex-col gap-2", disabled && "opacity-50", className)}>
-      <span id={id} className={cn("text-xs text-ink-2", hideLabel && "sr-only")}>
+    <div
+      className={cn(
+        layout === "stacked" ? "flex flex-col gap-2" : "inline-flex items-center gap-3",
+        layout === "chip" && "rounded-full border border-line bg-bg px-3.5 py-2.5",
+        disabled && "opacity-50",
+        className,
+      )}
+    >
+      <span id={id} className={cn("text-sm", layout === "stacked" ? "font-medium text-heading" : "text-ink", hideLabel && "sr-only")}>
         {label}
       </span>
       <button
@@ -901,20 +976,20 @@ export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle
         aria-labelledby={id}
         disabled={disabled}
         onClick={() => setC(!c)}
-        className="inline-flex items-center gap-2 text-sm text-ink focus-visible:outline-none disabled:cursor-not-allowed [&:focus-visible>span:first-child]:outline-2 [&:focus-visible>span:first-child]:outline-offset-2 [&:focus-visible>span:first-child]:outline-focus"
+        className="group inline-flex select-none items-center gap-2.5 text-[13px] text-ink-2 focus-visible:outline-none disabled:cursor-not-allowed [&:focus-visible>span:first-child]:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--focus)]"
       >
         <span
           className={cn(
-            "relative inline-flex shrink-0 rounded-full transition-colors duration-150",
-            size === "md" ? "h-6 w-12" : "h-4 w-8",
-            c ? "bg-success" : "bg-line-strong",
+            "relative inline-flex shrink-0 rounded-full transition-colors duration-150 ease-standard",
+            size === "md" ? "h-6 w-11" : "h-4 w-8",
+            c ? "bg-success-strong" : "bg-[#64748b]",
           )}
         >
           <span
             className={cn(
-              "absolute top-[3px] rounded-full bg-white transition-[inset-inline-start] duration-150",
-              size === "md" ? "size-[18px]" : "size-2.5",
-              c ? (size === "md" ? "start-[27px]" : "start-[19px]") : "start-[3px]",
+              "absolute top-[3px] rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-[inset-inline-start,width] duration-150 ease-expressive",
+              size === "md" ? "h-[18px] w-[18px] group-active:w-[22px]" : "size-2.5",
+              c ? (size === "md" ? "start-[23px] group-active:start-[19px]" : "start-[19px]") : "start-[3px]",
             )}
           />
         </span>
@@ -931,28 +1006,63 @@ export interface ContentSwitcherProps {
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   label: string;
+  /** 28 / 34 / 42px tall. */
+  size?: FieldSize;
+  /** Stretch the options to fill the width. */
+  fill?: boolean;
+  /** Icon per option value. With iconOnly the label becomes the tooltip / accessible name. */
+  icons?: Record<string, ReactNode>;
+  iconOnly?: boolean;
   className?: string;
 }
 
-export function ContentSwitcher({ options, value, defaultValue, onValueChange, label, className }: ContentSwitcherProps) {
+export function ContentSwitcher({ options, value, defaultValue, onValueChange, label, size = "md", fill, icons, iconOnly, className }: ContentSwitcherProps) {
   const opts = normalizeOptions(options);
   const [v, setV] = useControllableState(value, defaultValue ?? opts[0]?.value ?? "", onValueChange);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const move = (from: number, d: number) => {
+    for (let k = 1; k <= opts.length; k++) {
+      const n = (from + d * k + opts.length) % opts.length;
+      if (!opts[n].disabled) {
+        setV(opts[n].value);
+        refs.current[n]?.focus();
+        return;
+      }
+    }
+  };
   return (
-    <div role="tablist" aria-label={label} className={cn("inline-flex w-full max-w-md gap-1 rounded-box bg-layer p-1", className)}>
-      {opts.map((o) => (
+    <div role="tablist" aria-label={label} className={cn("isolate gap-0.5 rounded-box bg-layer-hover p-[3px]", fill ? "flex w-full" : "inline-flex", className)}>
+      {opts.map((o, i) => (
         <button
           key={o.value}
+          ref={(el) => {
+            refs.current[i] = el;
+          }}
           role="tab"
           type="button"
           aria-selected={v === o.value}
+          aria-label={iconOnly ? o.label : undefined}
+          title={iconOnly ? o.label : undefined}
+          tabIndex={v === o.value ? 0 : -1}
           disabled={o.disabled}
           onClick={() => setV(o.value)}
+          onKeyDown={(e) => {
+            const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              move(i, (e.key === "ArrowRight") !== rtl ? 1 : -1);
+            }
+          }}
           className={cn(
-            "h-8 flex-1 rounded-lg px-4 text-sm transition-colors focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-placeholder",
-            v === o.value ? "bg-bg font-medium text-ink shadow-[0_1px_3px_rgb(15_23_42/0.12)] ring-1 ring-line" : "bg-transparent text-ink-2 hover:text-ink",
+            "inline-flex items-center justify-center gap-2 rounded-lg text-sm transition-[background-color,color,box-shadow] duration-[240ms] ease-expressive focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-placeholder [&>svg]:size-4",
+            size === "sm" ? "h-7" : size === "lg" ? "h-[42px]" : "h-[34px]",
+            iconOnly ? (size === "sm" ? "w-9" : "w-11") : "px-4",
+            fill && "flex-1",
+            v === o.value ? "bg-bg font-medium text-heading shadow-ui-1" : "bg-transparent text-ink-2 hover:text-ink",
           )}
         >
-          {o.label}
+          {icons?.[o.value]}
+          {!iconOnly && o.label}
         </button>
       ))}
     </div>
@@ -985,12 +1095,11 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
   const pct = max === min ? 0 : ((v - min) / (max - min)) * 100;
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
   return (
-    <div className={cn("flex w-full flex-col gap-2", disabled && "opacity-50", className)}>
-      <label htmlFor={id} className="text-xs text-ink-2">
+    <div className={cn("flex w-full max-w-[440px] flex-col", disabled && "pointer-events-none opacity-45", className)}>
+      <label htmlFor={id} className="mb-1.5 text-sm font-medium text-heading">
         {label}
       </label>
-      <div className="flex items-center gap-4">
-        <span className="text-sm text-ink">{min}</span>
+      <div className="flex items-center gap-3.5">
         <input
           ref={ref}
           id={id}
@@ -1002,10 +1111,9 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
           value={v}
           disabled={disabled}
           onChange={(e) => setV(+e.target.value)}
-          className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-line-2 accent-[var(--text)] disabled:cursor-not-allowed [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-ink [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-125"
-          style={{ background: `linear-gradient(to right, var(--text) ${pct}%, var(--border) ${pct}%)` }}
+          className="h-1 flex-1 cursor-pointer appearance-none rounded-sm accent-[var(--primary)] focus-visible:outline-offset-4 disabled:cursor-not-allowed [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-bg [&::-webkit-slider-thumb]:shadow-ui-1 [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:duration-[110ms] [&::-webkit-slider-thumb]:ease-spring hover:[&::-webkit-slider-thumb]:scale-[1.15] active:[&::-webkit-slider-thumb]:scale-125 active:[&::-webkit-slider-thumb]:cursor-grabbing [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-bg [&::-moz-range-thumb]:shadow-ui-1 [&::-moz-range-thumb]:transition-transform [&::-moz-range-thumb]:duration-[110ms] [&::-moz-range-thumb]:ease-spring hover:[&::-moz-range-thumb]:scale-[1.15] active:[&::-moz-range-thumb]:scale-125 active:[&::-moz-range-thumb]:cursor-grabbing rtl:[--dir:left]"
+          style={{ background: `linear-gradient(to var(--dir, right), var(--primary) ${pct}%, var(--layer-hover) ${pct}%)` }}
         />
-        <span className="text-sm text-ink">{max}</span>
         <input
           aria-label={m.sliderValue(label)}
           type="number"
@@ -1015,9 +1123,13 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
           step={stepBy}
           disabled={disabled}
           onChange={(e) => !Number.isNaN(e.target.valueAsNumber) && setV(clamp(e.target.valueAsNumber))}
-          className="h-10 w-16 rounded-box border border-line-2 bg-field px-2 text-center text-sm text-ink focus:outline-2 focus:outline-offset-[-2px] focus:outline-focus"
+          className="h-8 w-[52px] bg-transparent p-0 text-center text-base font-semibold tabular-nums text-heading transition-shadow [appearance:textfield] focus:shadow-[inset_0_-2px_0_var(--field-line)] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
         />
         {unit && <span className="text-sm text-ink-2">{unit}</span>}
+      </div>
+      <div aria-hidden className={cn("mt-0.5 flex justify-between text-xs text-ink-3", unit ? "me-24" : "me-[66px]")}>
+        <span>{min}</span>
+        <span>{max}</span>
       </div>
     </div>
   );
@@ -1051,7 +1163,7 @@ export function Calendar({ value, defaultValue = null, onValueChange, min, max, 
   const cells = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   const blocked = (d: Date) => (min && d < startOfDay(min)) || (max && d > startOfDay(max));
   return (
-    <div className={cn("w-72 rounded-box border border-line bg-layer-2 p-2 shadow-[0_8px_24px_rgb(15_23_42/0.12)]", className)}>
+    <div className={cn("w-72 rounded-box border border-line bg-layer-2 p-2 shadow-ui-3", className)}>
       <div className="flex items-center justify-between px-1 pb-2">
         <button type="button" aria-label={m.previousMonth} onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))} className="inline-flex size-8 items-center justify-center rounded-lg hover:bg-layer-hover rtl:rotate-180">
           <ChevronLeft className="size-4" />
@@ -1085,7 +1197,7 @@ export function Calendar({ value, defaultValue = null, onValueChange, min, max, 
               disabled={off}
               onClick={() => setV(date)}
               className={cn(
-                "relative mx-auto inline-flex size-9 items-center justify-center text-ink hover:bg-layer-hover focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-placeholder disabled:hover:bg-transparent",
+                "relative mx-auto inline-flex size-9 items-center justify-center rounded-lg text-ink transition-colors duration-[70ms] hover:bg-hover focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-placeholder disabled:hover:bg-transparent",
                 sel && "bg-primary text-on-color hover:bg-primary-hover",
                 isToday && !sel && "font-semibold text-link after:absolute after:bottom-1 after:size-1 after:rounded-full after:bg-link",
               )}
@@ -1230,12 +1342,11 @@ export const TimePicker = forwardRef<HTMLInputElement, TimePickerProps>(function
     const H = hour12 ? (hh % 12) + (p === "PM" ? 12 : 0) : hh;
     return `${pad(H)}:${pad(mm)}`;
   };
-  const selCls = "h-10 rounded-box border border-line-2 bg-field px-3 text-sm text-ink focus:outline-2 focus:outline-offset-[-2px] focus:outline-focus disabled:cursor-not-allowed";
+  const selCls = "h-10 rounded-box border border-field-border bg-field px-3 text-sm text-ink transition-colors hover:bg-field-hover focus:bg-bg focus:outline-2 focus:outline-offset-[-2px] focus:outline-field-line disabled:cursor-not-allowed";
   return (
-    <FieldShell id={id} label={label} helper={helper} invalid={!ok && m.timeInvalid(hour12)} disabled={disabled} className={className}>
-      <div className="flex gap-px">
-        <div className={cn(fieldBox(!ok), "h-10 w-28")}>
-          <Clock aria-hidden className="ms-3 size-4 text-ink-2" />
+    <FieldShell id={id} label={label} helper={helper} invalid={!ok && m.timeInvalid(hour12)} disabled={disabled} required={required} className={className}>
+      <div className="flex flex-wrap gap-2.5">
+        <div className={cn(fieldBox(!ok), "h-10 !w-[200px]")}>
           <input
             ref={ref}
             id={id}
@@ -1253,24 +1364,33 @@ export const TimePicker = forwardRef<HTMLInputElement, TimePickerProps>(function
             }}
             onBlur={() => ok && setDraft(null)}
             placeholder={m.timePlaceholder(hour12)}
-            className={cn(inputCls, "ps-2")}
+            dir="ltr"
+            className={cn(inputCls, "tabular-nums")}
           />
+          <Clock aria-hidden className="me-3 size-4 shrink-0 text-ink-2" />
         </div>
         {hour12 && (
-          <select
-            aria-label={m.amPm}
-            value={period}
-            disabled={disabled}
-            onChange={(e) => {
-              const p = e.target.value as "AM" | "PM";
-              setLocalPeriod(p);
-              if (parsed) setV(to24(shownValue, p));
-            }}
-            className={selCls}
-          >
-            <option value="AM">{m.am}</option>
-            <option value="PM">{m.pm}</option>
-          </select>
+          <div role="group" aria-label={m.amPm} className="inline-flex h-10 overflow-hidden rounded-box border border-tertiary-border">
+            {(["AM", "PM"] as const).map((p, i) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={period === p}
+                disabled={disabled}
+                onClick={() => {
+                  setLocalPeriod(p);
+                  if (parsed) setV(to24(shownValue, p));
+                }}
+                className={cn(
+                  "min-w-12 px-4 text-sm transition-[background-color,color] duration-[110ms] ease-standard focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed",
+                  i > 0 && "border-s border-tertiary-border",
+                  period === p ? "bg-primary text-white" : "bg-transparent text-tertiary-text hover:bg-hover",
+                )}
+              >
+                {p === "AM" ? m.am : m.pm}
+              </button>
+            ))}
+          </div>
         )}
         {zones.length > 0 && (
           <select aria-label={m.timeZone} value={tz} disabled={disabled} onChange={(e) => setTz(e.target.value)} className={selCls}>
@@ -1319,6 +1439,8 @@ export interface FileUploaderProps {
   /** The files that passed the checks, each time the user adds some. Start your uploads here. */
   onFilesAdded?: (items: UploadItem[]) => void;
   onRemove?: (item: UploadItem) => void;
+  /** Buttons at the foot of the card, such as Cancel and Upload. */
+  footer?: ReactNode;
   className?: string;
 }
 
@@ -1349,6 +1471,7 @@ export function FileUploader({
   onValueChange,
   onFilesAdded,
   onRemove,
+  footer,
   className,
 }: FileUploaderProps) {
   const m = useMessages();
@@ -1383,11 +1506,8 @@ export function FileUploader({
   };
 
   return (
-    <div className={cn("flex w-full max-w-md flex-col gap-3", disabled && "opacity-60", className)}>
-      <div>
-        <p className="text-sm font-semibold text-ink">{title ?? m.uploadTitle}</p>
-        {note && <p className="mt-1 text-sm text-ink-2">{note}</p>}
-      </div>
+    <div className={cn("flex w-full max-w-[440px] flex-col rounded-box border border-line bg-bg px-6 pb-5 pt-[22px] text-start", disabled && "opacity-60", className)}>
+      <p className="mb-3.5 text-base font-semibold text-heading">{title ?? m.uploadTitle}</p>
       <button
         type="button"
         disabled={disabled}
@@ -1403,15 +1523,14 @@ export function FileUploader({
           add(e.dataTransfer.files);
         }}
         className={cn(
-          "flex flex-col items-center gap-2 border border-dashed px-4 py-6 text-sm transition-colors disabled:cursor-not-allowed",
-          over ? "border-focus bg-tint" : "border-line-strong hover:bg-layer-hover",
+          "group flex min-h-[84px] items-center justify-center gap-2.5 rounded-box border-[1.5px] border-dashed px-4 py-[18px] text-center text-[13.5px] text-link transition-[border-color,background-color,transform] duration-[110ms] ease-standard cursor-pointer disabled:cursor-not-allowed",
+          over ? "scale-[1.01] border-focus bg-ss-blue-50 dark:bg-info-bg" : "border-line-2 bg-transparent hover:border-focus hover:bg-layer",
         )}
       >
-        <Upload aria-hidden className="size-5 text-link" />
-        <span>
-          <span className="text-link underline">{m.chooseFiles}</span> <span className="text-ink-2">{m.dropFilesHint}</span>
-        </span>
+        <Upload aria-hidden className={cn("size-5 text-ink-2 transition-transform duration-[240ms] ease-spring", over && "-translate-y-[3px]")} />
+        <span className="underline-offset-4 group-hover:underline">{m.dropOrChoose}</span>
       </button>
+      {note && <p className="mt-2 text-[11.5px] text-ink-3">{note}</p>}
       <input
         ref={input}
         type="file"
@@ -1428,19 +1547,22 @@ export function FileUploader({
         }}
       />
       {items.length > 0 && (
-        <ul className="flex flex-col gap-2" aria-live="polite">
+        <ul className="mt-3.5 flex flex-col gap-2" aria-live="polite">
           {items.map((f) => (
-            <li key={f.id} className={cn("flex min-h-12 items-center gap-3 bg-layer px-4 py-2 text-sm", f.status === "error" && "outline-2 outline-offset-[-2px] outline-danger")}>
+            <li key={f.id} className={cn("flex items-center gap-3 rounded-box py-2.5 pe-2.5 ps-3 text-sm animate-msg-in", f.status === "error" ? "bg-danger-bg" : "bg-hover")}>
+              <span aria-hidden className="grid size-[34px] shrink-0 place-items-center rounded-lg border border-line bg-bg text-ink-2">
+                <FileText className="size-4" />
+              </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-ink">{f.file.name}</span>
+                <span className="block truncate text-[13px] font-medium text-ink">{f.file.name}</span>
                 {f.status === "error" ? (
-                  <span className="block text-xs text-danger-text">{f.error}</span>
+                  <span className="block text-[11.5px] text-danger-text">{f.error}</span>
                 ) : f.status === "uploading" && f.progress !== undefined ? (
                   <span className="mt-1 block h-1 overflow-hidden rounded-full bg-line">
                     <span className="block h-full bg-accent transition-[width]" style={{ width: `${Math.min(100, f.progress)}%` }} />
                   </span>
                 ) : (
-                  <span className="block text-xs text-ink-2">{formatBytes(f.file.size)}</span>
+                  <span className="block text-[11.5px] text-ink-3">{formatBytes(f.file.size)}</span>
                 )}
               </span>
               {f.status === "uploading" && <span role="img" className="size-4 animate-spin rounded-full border-2 border-line-2 border-t-ink" aria-label={m.uploading} />}
@@ -1454,7 +1576,7 @@ export function FileUploader({
                   setItems((p) => p.filter((x) => x.id !== f.id));
                   onRemove?.(f);
                 }}
-                className="inline-flex size-8 items-center justify-center text-ink-2 hover:bg-layer-hover hover:text-ink"
+                className={miniButton}
               >
                 <X className="size-4" />
               </button>
@@ -1462,6 +1584,7 @@ export function FileUploader({
           ))}
         </ul>
       )}
+      {footer && <div className="mt-[18px] flex justify-end gap-2">{footer}</div>}
     </div>
   );
 }
@@ -1470,9 +1593,9 @@ export function FileUploader({
 
 export function FormGroup({ legend, children, helper, className }: { legend: ReactNode; children: ReactNode; helper?: ReactNode; className?: string }) {
   return (
-    <fieldset className={cn("flex w-full flex-col gap-4", className)}>
-      <legend className="mb-1 text-sm font-semibold text-ink">{legend}</legend>
-      {helper && <p className="-mt-2 text-sm text-ink-2">{helper}</p>}
+    <fieldset className={cn("m-0 grid w-full gap-3.5 border-0 p-0", className)}>
+      <legend className="mb-3 text-base font-semibold text-heading">{legend}</legend>
+      {helper && <p className="-mt-1.5 text-sm text-ink-2">{helper}</p>}
       {children}
     </fieldset>
   );
@@ -1481,33 +1604,43 @@ export function FormGroup({ legend, children, helper, className }: { legend: Rea
 export interface FluidInputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: ReactNode;
   invalid?: ReactNode;
+  /** Inside a two-column FluidForm: spans both columns. */
+  wide?: boolean;
 }
 
-export const FluidInput = forwardRef<HTMLInputElement, FluidInputProps>(function FluidInput({ label, invalid, id: idProp, className, ...rest }, ref) {
+/** A tall field whose label sits inside and floats up while you type. Use alone or inside FluidForm. */
+export const FluidInput = forwardRef<HTMLInputElement, FluidInputProps>(function FluidInput({ label, invalid, wide, id: idProp, className, placeholder, ...rest }, ref) {
   const auto = useId();
   const id = idProp ?? auto;
   return (
     <div
+      data-fluid
       className={cn(
-        "relative flex min-h-16 flex-col justify-center rounded-box border bg-field px-4 pt-2 focus-within:outline-2 focus-within:outline-offset-[-2px] focus-within:outline-focus",
-        invalid ? "border-danger outline-2 outline-offset-[-2px] outline-danger" : "border-line-2",
+        "relative rounded-box border bg-field transition-[background-color,box-shadow] duration-[110ms] hover:bg-field-hover focus-within:z-[1] focus-within:bg-bg focus-within:shadow-[inset_0_-2px_0_var(--field-line)]",
+        invalid ? "border-danger-border shadow-[inset_0_0_0_2px_var(--danger)] focus-within:shadow-[inset_0_0_0_2px_var(--danger)]" : "border-field-border",
+        wide && "col-span-full",
         rest.disabled && "opacity-60",
         className,
       )}
     >
-      <label htmlFor={id} className="text-xs text-ink-2">
-        {label}
-      </label>
       <input
         ref={ref}
         id={id}
-        className="h-8 bg-transparent text-sm text-ink placeholder:text-placeholder focus:outline-none disabled:cursor-not-allowed"
+        placeholder={placeholder ?? " "}
+        className="peer h-[60px] w-full bg-transparent px-3.5 pb-2 pt-6 text-sm text-ink outline-none placeholder:text-transparent focus:placeholder:text-placeholder disabled:cursor-not-allowed"
         aria-invalid={!!invalid || undefined}
         aria-describedby={invalid ? `${id}-msg` : undefined}
         {...rest}
       />
+      <label
+        htmlFor={id}
+        className="pointer-events-none absolute start-3.5 top-[18px] origin-top-left text-sm text-ink-3 transition-[transform,color] duration-[110ms] ease-standard peer-focus:-translate-y-2.5 peer-focus:scale-[.8] peer-focus:text-ink-2 peer-[:not(:placeholder-shown)]:-translate-y-2.5 peer-[:not(:placeholder-shown)]:scale-[.8] peer-[:not(:placeholder-shown)]:text-ink-2 rtl:origin-top-right"
+      >
+        {label}
+      </label>
+      {invalid && <CircleAlert aria-hidden className="absolute end-3 top-5 size-4 text-danger" />}
       {invalid && (
-        <p id={`${id}-msg`} className="pb-2 text-xs text-danger-text">
+        <p id={`${id}-msg`} className="bg-danger-bg px-3.5 py-2 text-xs text-danger-text">
           {invalid}
         </p>
       )}
@@ -1515,12 +1648,30 @@ export const FluidInput = forwardRef<HTMLInputElement, FluidInputProps>(function
   );
 });
 
+/** A block of FluidInputs joined into one bordered grid. */
+export function FluidForm({ columns = 2, children, className, ...rest }: { columns?: 1 | 2; children: ReactNode; className?: string } & Omit<FormHTMLAttributes<HTMLFormElement>, "children" | "className">) {
+  return (
+    <form
+      noValidate
+      className={cn(
+        "grid w-full max-w-[520px] overflow-hidden rounded-box border border-line-2 bg-field",
+        columns === 2 && "grid-cols-2",
+        "[&>[data-fluid]]:rounded-none [&>[data-fluid]]:border-0 [&>[data-fluid]]:border-b [&>[data-fluid]]:border-e [&>[data-fluid]]:border-line-2 [&>[data-fluid]]:bg-transparent [&>[data-fluid]:hover]:bg-field-hover [&>[data-fluid]:focus-within]:bg-bg",
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </form>
+  );
+}
+
 export function InputGroup({ prefix, suffix, children, className }: { prefix?: ReactNode; suffix?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex h-10 w-full items-stretch overflow-hidden rounded-box border border-line-2 bg-bg text-sm focus-within:outline-2 focus-within:outline-offset-[-1px] focus-within:outline-focus", className)}>
-      {prefix && <span className="flex items-center border-e border-line-2 bg-layer px-3 text-ink-2 [&>svg]:size-4">{prefix}</span>}
+    <div className={cn("field-line relative flex h-10 w-full items-stretch rounded-box border border-field-border bg-field text-sm transition-colors hover:bg-field-hover focus-within:bg-bg [&_input:focus-visible]:outline-none", className)}>
+      {prefix && <span className="flex items-center rounded-s-box border-e border-field-border bg-layer-hover px-3 text-ink-2 [&>svg]:size-4">{prefix}</span>}
       {children}
-      {suffix && <span className="flex items-center border-s border-line-2 bg-layer px-3 text-ink-2 [&>svg]:size-4">{suffix}</span>}
+      {suffix && <span className="flex items-center rounded-e-box border-s border-field-border bg-layer-hover px-3 text-ink-2 [&>svg]:size-4">{suffix}</span>}
     </div>
   );
 }
@@ -1538,11 +1689,15 @@ export interface InputOTPProps {
   /** Adds a hidden input with the code. */
   name?: string;
   disabled?: boolean;
+  /** Shows the digits as dots. */
+  masked?: boolean;
+  /** Extra content under the boxes, such as a resend link. */
+  footer?: ReactNode;
   className?: string;
 }
 
 export const InputOTP = forwardRef<HTMLInputElement, InputOTPProps>(function InputOTP(
-  { length = 6, label, helper, invalid, value, defaultValue = "", onValueChange, onComplete, name, disabled, className },
+  { length = 6, label, helper, invalid, value, defaultValue = "", onValueChange, onComplete, name, disabled, masked, footer, className },
   ref,
 ) {
   const m = useMessages();
@@ -1558,12 +1713,12 @@ export const InputOTP = forwardRef<HTMLInputElement, InputOTPProps>(function Inp
     if (c.length === length && c !== code) onComplete?.(c);
   };
   return (
-    <fieldset disabled={disabled} className={cn("flex flex-col gap-2", disabled && "opacity-60", className)} aria-describedby={`${id}-msg`}>
-      <legend className="mb-2 text-xs text-ink-2">{label ?? m.otpLabel}</legend>
+    <fieldset disabled={disabled} className={cn("m-0 flex flex-col gap-2 border-0 p-0", disabled && "opacity-60", className)} aria-describedby={`${id}-msg`}>
+      <legend className="mb-2 p-0 text-sm font-medium text-heading">{label ?? m.otpLabel}</legend>
       <div className="flex items-center gap-2" dir="ltr">
         {Array.from({ length }, (_, i) => (
           <span key={i} className="contents">
-            {length % 2 === 0 && length >= 6 && i === length / 2 && <span aria-hidden className="h-px w-3 bg-line-strong" />}
+            {length % 2 === 0 && length >= 6 && i === length / 2 && <span aria-hidden className="text-ink-3">–</span>}
             <input
               ref={
                 i === 0
@@ -1575,6 +1730,7 @@ export const InputOTP = forwardRef<HTMLInputElement, InputOTPProps>(function Inp
               aria-label={m.otpDigit(i + 1, length)}
               aria-invalid={!!invalid || undefined}
               inputMode="numeric"
+              type={masked ? "password" : "text"}
               autoComplete={i === 0 ? "one-time-code" : "off"}
               maxLength={1}
               value={code[i] ?? ""}
@@ -1609,8 +1765,9 @@ export const InputOTP = forwardRef<HTMLInputElement, InputOTPProps>(function Inp
                 }
               }}
               className={cn(
-                "size-11 rounded-box border bg-bg text-center font-mono text-lg text-ink transition-colors focus:border-focus focus:outline-2 focus:outline-offset-0 focus:outline-focus",
-                invalid ? "border-danger" : "border-line-2",
+                "h-[50px] w-10 rounded-box border bg-field text-center text-[22px] font-medium tabular-nums text-ink transition-[background-color,box-shadow,transform] duration-[110ms] ease-standard hover:bg-field-hover focus:-translate-y-0.5 focus:bg-bg focus:shadow-[inset_0_-2px_0_var(--field-line)] focus:outline-none sm:h-14 sm:w-12",
+                code[i] && "animate-pop",
+                invalid ? "border-danger-border shadow-[inset_0_-2px_0_var(--danger)]" : "border-field-border",
               )}
             />
           </span>
@@ -1619,6 +1776,7 @@ export const InputOTP = forwardRef<HTMLInputElement, InputOTPProps>(function Inp
       {name && <input type="hidden" name={name} value={code} />}
       <p id={`${id}-msg`} className={cn("text-xs", invalid ? "text-danger-text" : "text-ink-2")} aria-live="polite">
         {invalid || helper || m.otpHint(length)}
+        {footer && <> {footer}</>}
       </p>
     </fieldset>
   );

@@ -4,7 +4,13 @@ import propsData from "./props-data.json";
 import { componentName } from "./source-map";
 import type { ComponentDoc, PropDoc } from "./types";
 
-type GenProp = { name: string; type: string; default: string; required: boolean; description: string };
+type GenProp = {
+  name: string;
+  type: string;
+  default: string;
+  required: boolean;
+  description: string;
+};
 const generated = propsData as Record<string, GenProp[]>;
 
 /**
@@ -18,14 +24,25 @@ const components: ComponentDoc[] = written.map((doc) => {
     name: p.name + (p.required ? "" : "?"),
     type: p.type,
     default: p.default,
-    description: describeProp(name, p.name, p.description || doc.props.find((o) => o.name === p.name)?.description),
+    description: describeProp(
+      name,
+      p.name,
+      p.description || doc.props.find((o) => o.name === p.name)?.description,
+    ),
   }));
-  return { ...doc, exports: [name], props, propsNote: "Read from the component's TypeScript. Props marked ? are optional; other HTML attributes pass through where the component renders a native element." };
+  return {
+    ...doc,
+    exports: [name],
+    props,
+    propsNote:
+      "Read from the component's TypeScript. Props marked ? are optional; other HTML attributes pass through where the component renders a native element.",
+  };
 });
 
 export { categories, components };
 
-export const categorySlug = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+export const categorySlug = (c: string) =>
+  c.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 export function getComponent(slug: string): ComponentDoc | undefined {
   return components.find((c) => c.slug === slug);
@@ -38,17 +55,39 @@ export function byCategory() {
   }));
 }
 
+/** Previous and next component in sidebar order: by group, then by name. */
 export function neighbours(slug: string) {
-  const sorted = [...components].sort((a, b) => a.name.localeCompare(b.name));
+  const sorted = byCategory().flatMap(({ items }) => [...items].sort((a, b) => a.name.localeCompare(b.name)));
   const i = sorted.findIndex((c) => c.slug === slug);
   return { prev: sorted[i - 1], next: sorted[i + 1] };
 }
 
-export const alphabetical = () => [...components].sort((a, b) => a.name.localeCompare(b.name));
+export const alphabetical = () =>
+  [...components].sort((a, b) => a.name.localeCompare(b.name));
 
 export const patterns = [
-  { slug: "sign-in", name: "Sign-in", description: "Bilingual sign-in with phone or email, shown right to left in Arabic." },
-  { slug: "data-view", name: "Data view", description: "Filterable record list with toolbar, status tags, pagination and a details sheet." },
-  { slug: "request-form", name: "Request form", description: "A service request form using form groups, file upload and inline validation." },
-  { slug: "empty-states", name: "Empty states", description: "What to show when a list has no records yet, or a search finds nothing." },
+  {
+    slug: "sign-in",
+    name: "Sign-in",
+    description:
+      "Bilingual sign-in with phone or email, shown right to left in Arabic.",
+  },
+  {
+    slug: "data-view",
+    name: "Data view",
+    description:
+      "Filterable record list with toolbar, status tags, pagination and a details sheet.",
+  },
+  {
+    slug: "request-form",
+    name: "Request form",
+    description:
+      "A service request form using form groups, file upload and inline validation.",
+  },
+  {
+    slug: "empty-states",
+    name: "Empty states",
+    description:
+      "What to show when a list has no records yet, or a search finds nothing.",
+  },
 ];

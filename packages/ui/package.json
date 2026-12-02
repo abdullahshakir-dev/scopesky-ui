@@ -1,7 +1,7 @@
 {
   "name": "@scopesky/ui",
-  "version": "3.0.0",
-  "description": "ScopeSky design system for React: 80+ components styled with Tailwind CSS v4, ScopeSky color tokens, light and dark themes, Arabic / RTL support and 95 Lucide icons. No runtime dependencies.",
+  "version": "4.0.0",
+  "description": "ScopeSky design system for React: 80+ components styled with Tailwind CSS v4, ScopeSky color tokens, light and dark themes, Arabic / RTL support and 105 Lucide icons. No runtime dependencies.",
   "keywords": [
     "scopesky",
     "react",
@@ -60,6 +60,10 @@
     "./feedback": {
       "types": "./dist/feedback.d.ts",
       "default": "./dist/feedback.js"
+    },
+    "./filter-bar": {
+      "types": "./dist/filter-bar.d.ts",
+      "default": "./dist/filter-bar.js"
     },
     "./fields": {
       "types": "./dist/fields.d.ts",

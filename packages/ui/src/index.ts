@@ -5,6 +5,7 @@ export * from "./button.js";
 export * from "./conversation.js";
 export * from "./data.js";
 export * from "./feedback.js";
+export * from "./filter-bar.js";
 export * from "./fields.js";
 export * from "./navigation.js";
 export * from "./overlays.js";

@@ -1,14 +1,21 @@
-import { alphabetical, patterns } from "@/lib/registry";
+import { byCategory, categorySlug, patterns } from "@/lib/registry";
 
 export interface NavLink {
   title: string;
   href: string;
+}
+export interface NavGroup {
+  id: string;
+  title: string;
+  items: NavLink[];
 }
 export interface NavSection {
   title: string;
   icon: "house" | "lightbulb" | "palette" | "grid" | "template" | "history";
   href?: string;
   items?: NavLink[];
+  /** Collapsible sub-groups shown after `items`. */
+  groups?: NavGroup[];
 }
 
 export const nav: NavSection[] = [
@@ -27,10 +34,12 @@ export const nav: NavSection[] = [
   {
     title: "Components",
     icon: "grid",
-    items: [
-      { title: "All components", href: "/docs/components" },
-      ...alphabetical().map((c) => ({ title: c.name, href: `/docs/components/${c.slug}`})),
-    ],
+    items: [{ title: "All components", href: "/docs/components" }],
+    groups: byCategory().map(({ category, items }) => ({
+      id: categorySlug(category),
+      title: category,
+      items: [...items].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ title: c.name, href: `/docs/components/${c.slug}` })),
+    })),
   },
   {
     title: "Patterns",

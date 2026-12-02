@@ -5,6 +5,14 @@ export const metadata: Metadata = { title: "Changelog" };
 
 const releases = [
   {
+    version: "4.0.0",
+    date: "2 December 2026",
+    notes: [
+      "Breaking: new type. Text uses Vazirmatn for Arabic and Latin, and code uses JetBrains Mono. The styles now read --font-vazirmatn and --font-jetbrains-mono instead of --font-plex-arabic and --font-geist-mono, so update how your app loads fonts (see Fonts in the README).",
+      "Vazirmatn is self-hosted with ascent and descent overrides, so text sits centered beside icons in buttons, tags and tabs. The README lists the values for apps that load the font themselves.",
+    ],
+  },
+  {
     version: "3.0.0",
     date: "22 November 2026",
     notes: [

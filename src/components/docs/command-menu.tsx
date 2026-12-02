@@ -65,7 +65,7 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
         role="dialog"
         aria-modal="true"
         aria-label="Search documentation"
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-line bg-layer-2 shadow-[0_24px_64px_rgb(0_0_0/0.3)] animate-pop"
+        className="w-full max-w-xl overflow-hidden rounded-box border border-line bg-bg shadow-ui-3 animate-dialog"
         onKeyDown={(e) => {
           if (e.key === "Escape") onOpenChange(false);
           if (e.key === "ArrowDown") {

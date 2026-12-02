@@ -86,7 +86,7 @@ export function GuidanceTabs({ doc }: { doc: ComponentDoc }) {
                           {k.key.split(" / ").map((p, i) => (
                             <span key={p} className="inline-flex items-center gap-1">
                               {i > 0 && <span className="text-ink-3">or</span>}
-                              <kbd className="inline-flex h-6 items-center rounded-sm border border-line-2 bg-layer px-1.5 font-sans text-xs text-ink shadow-[inset_0_-1px_0_var(--border)]">{p}</kbd>
+                              <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-b-2 border-line-2 bg-bg px-1.5 font-sans text-xs font-medium text-ink">{p}</kbd>
                             </span>
                           ))}
                         </span>
