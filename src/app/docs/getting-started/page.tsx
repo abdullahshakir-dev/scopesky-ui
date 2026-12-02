@@ -38,9 +38,22 @@ export default function Page() {
   },
   {
     title: "Fonts, dark mode and Arabic",
-    body: "Load IBM Plex Sans Arabic with next/font as --font-plex-arabic (and Geist Mono as --font-geist-mono) to match this site (system fonts are used otherwise). Set data-theme=\"dark\" on <html> for dark mode, and lang plus dir for Arabic.",
-    code: `<html lang="ar" dir="rtl" data-theme="dark">`,
-    lang: "HTML",
+    body: "Self-host Vazirmatn with next/font/local as --font-vazirmatn, with the ascent and descent overrides below so text sits centered beside icons, and load JetBrains Mono as --font-jetbrains-mono (system fonts are used otherwise). The README has the font file and a setup without Next.js. Set data-theme=\"dark\" on <html> for dark mode, and lang plus dir for Arabic.",
+    code: `import localFont from "next/font/local";
+
+const sans = localFont({
+  src: "./fonts/Vazirmatn-Variable.woff2",
+  variable: "--font-vazirmatn",
+  weight: "100 900",
+  declarations: [
+    { prop: "ascent-override", value: "111.33%" },
+    { prop: "descent-override", value: "44.92%" },
+    { prop: "line-gap-override", value: "0%" },
+  ],
+});
+
+// <html lang="ar" dir="rtl" data-theme="dark" className={sans.variable}>`,
+    lang: "TSX",
   },
   {
     title: "Work on the library itself",

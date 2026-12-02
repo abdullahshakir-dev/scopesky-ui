@@ -50,7 +50,7 @@ export function Tabs({ tabs, variant = "line", label, value, defaultValue, onVal
       <div
         role="tablist"
         aria-label={label}
-        className={cn("flex overflow-x-auto [scrollbar-width:none]", variant === "line" ? "border-b border-line" : "w-fit max-w-full gap-1 rounded-box bg-layer p-1")}
+        className={cn("relative flex overflow-x-auto [scrollbar-width:none]", variant === "line" ? "border-b border-line" : "gap-0.5")}
         onKeyDown={(e) => {
           const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
           if (e.key === "ArrowRight") move(i, rtl ? -1 : 1);
@@ -74,10 +74,11 @@ export function Tabs({ tabs, variant = "line", label, value, defaultValue, onVal
             disabled={t.disabled}
             onClick={() => setV(keyOf(t, n))}
             className={cn(
-              "relative shrink-0 whitespace-nowrap px-4 text-sm transition-colors focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-placeholder",
+              "relative inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap px-4 text-sm transition-[background-color,border-color,color,box-shadow] duration-[240ms] ease-expressive focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-ink-3 [&>svg]:size-4",
+              i === n ? "font-semibold text-heading" : "text-ink-2 hover:text-ink",
               variant === "line"
-                ? cn("h-10 -mb-px border-b-2", i === n ? "border-focus font-semibold text-ink" : "border-transparent text-ink-2 hover:border-line-strong hover:text-ink")
-                : cn("h-9 min-w-28 rounded-lg text-center", i === n ? "bg-bg font-semibold text-ink shadow-[0_1px_3px_rgb(15_23_42/0.12)] ring-1 ring-line" : "text-ink-2 hover:bg-layer-hover hover:text-ink"),
+                ? cn("-mb-px border-b-2", i === n ? "border-primary" : "border-transparent")
+                : cn("rounded-t-[10px]", i === n ? "bg-bg shadow-[inset_0_2px_0_var(--primary)]" : "bg-layer-hover"),
             )}
           >
             {t.label}
@@ -92,7 +93,7 @@ export function Tabs({ tabs, variant = "line", label, value, defaultValue, onVal
           aria-labelledby={`${id}-t${n}`}
           hidden={i !== n}
           tabIndex={0}
-          className={cn("py-4 text-sm text-ink", variant === "contained" && "px-1")}
+          className={cn("min-h-[90px] border border-line bg-bg p-4 text-sm text-ink-2", variant === "line" ? "rounded-b-[10px] border-t-0" : "rounded-[0_10px_10px_10px] rtl:rounded-[10px_0_10px_10px]")}
         >
           {t.content}
         </div>
@@ -105,36 +106,55 @@ export function Tabs({ tabs, variant = "line", label, value, defaultValue, onVal
 
 export type BreadcrumbItem = string | { label: ReactNode; href?: string; onClick?: () => void };
 
-export function Breadcrumb({ items, noTrailingSlash = true, label, className }: { items: readonly BreadcrumbItem[]; noTrailingSlash?: boolean; label?: string; className?: string }) {
+export function Breadcrumb({
+  items,
+  noTrailingSlash = true,
+  maxItems,
+  size = "md",
+  label,
+  className,
+}: {
+  items: readonly BreadcrumbItem[];
+  noTrailingSlash?: boolean;
+  /** When there are more items than this, the middle ones fold into a "…" button that expands them. */
+  maxItems?: number;
+  size?: "sm" | "md";
+  label?: string;
+  className?: string;
+}) {
   const m = useMessages();
+  const [expanded, setExpanded] = useState(false);
+  const fold = !expanded && maxItems !== undefined && items.length > Math.max(3, maxItems);
+  const shown: (BreadcrumbItem | null)[] = fold ? [items[0], null, ...items.slice(-2)] : [...items];
+  const link = "rounded-md px-1 py-0.5 text-link transition-colors hover:text-link-hover hover:underline underline-offset-4";
   return (
     <nav aria-label={label ?? m.breadcrumb} className={className}>
-      <ol className="flex flex-wrap items-center gap-x-2 text-sm">
-        {items.map((raw, i) => {
-          const it = typeof raw === "string" ? { label: raw } : raw;
-          const last = i === items.length - 1;
+      <ol className={cn("m-0 flex list-none flex-wrap items-center gap-1 p-0", size === "sm" ? "text-xs" : "text-sm")}>
+        {shown.map((raw, i) => {
+          const last = i === shown.length - 1;
+          const it = raw === null ? null : typeof raw === "string" ? { label: raw } : raw;
           return (
-            <li key={i} className="inline-flex items-center gap-2">
-              {last ? (
-                <span aria-current="page" className="text-ink">
+            <li key={i} className="inline-flex items-center gap-1 text-ink-2">
+              {it === null ? (
+                <button type="button" aria-label={m.showHiddenLevels} onClick={() => setExpanded(true)} className="h-6 min-w-7 rounded-md text-ink-2 transition-colors hover:bg-hover">
+                  …
+                </button>
+              ) : last ? (
+                <span aria-current="page" className="px-1 py-0.5 font-medium text-ink">
                   {it.label}
                 </span>
               ) : "href" in it && it.href ? (
-                <a href={it.href} onClick={"onClick" in it ? it.onClick : undefined} className="text-link hover:underline">
+                <a href={it.href} onClick={"onClick" in it ? it.onClick : undefined} className={link}>
                   {it.label}
                 </a>
               ) : "onClick" in it && it.onClick ? (
-                <button type="button" onClick={it.onClick} className="text-link hover:underline">
+                <button type="button" onClick={it.onClick} className={link}>
                   {it.label}
                 </button>
               ) : (
-                <span className="text-ink-2">{it.label}</span>
+                <span className="px-1 py-0.5">{it.label}</span>
               )}
-              {(!last || !noTrailingSlash) && (
-                <span aria-hidden className="text-ink-2">
-                  /
-                </span>
-              )}
+              {(!last || !noTrailingSlash) && <ChevronRight aria-hidden className="size-4 text-ink-3 rtl:rotate-180" />}
             </li>
           );
         })}
@@ -161,6 +181,17 @@ export interface PaginationProps {
 
 const PAGE_SIZES = [10, 20, 50];
 
+/** Page numbers to show: always the first and last, the current one and its neighbours; 0 marks a gap. */
+function pageList(cur: number, pages: number): number[] {
+  if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
+  if (cur <= 4) return [1, 2, 3, 4, 5, 0, pages];
+  if (cur >= pages - 3) return [1, 0, pages - 4, pages - 3, pages - 2, pages - 1, pages];
+  return [1, 0, cur - 1, cur, cur + 1, 0, pages];
+}
+
+const pgBtn = "inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-1.5 text-sm tabular-nums transition-colors duration-[70ms] focus-visible:outline-offset-[-2px]";
+const pgArrow = "inline-grid size-8 place-items-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-[110ms] hover:bg-hover hover:text-ink active:scale-90 disabled:pointer-events-none disabled:text-placeholder";
+
 export function Pagination({ total, page, defaultPage = 1, onPageChange, pageSize, defaultPageSize, onPageSizeChange, pageSizes = PAGE_SIZES, className }: PaginationProps) {
   const m = useMessages();
   const [size, setSize] = useControllableState(pageSize, defaultPageSize ?? pageSizes[0] ?? 10, onPageSizeChange);
@@ -169,95 +200,123 @@ export function Pagination({ total, page, defaultPage = 1, onPageChange, pageSiz
   const cur = Math.min(Math.max(1, p), pages);
   const from = total === 0 ? 0 : (cur - 1) * size + 1;
   const to = Math.min(total, cur * size);
-  const sel = "h-full bg-transparent px-3 text-sm text-ink hover:bg-layer-hover focus-visible:outline-offset-[-2px]";
   return (
-    <div className={cn("flex h-10 w-full items-stretch overflow-hidden rounded-box border border-line bg-layer text-sm text-ink", className)}>
-      <label className="flex items-center gap-1 border-e border-line ps-4">
-        <span className="hidden text-ink-2 sm:inline">{m.itemsPerPage}</span>
-        <select
-          value={size}
-          onChange={(e) => {
-            setSize(+e.target.value);
-            setP(1);
-          }}
-          className={sel}
-        >
-          {pageSizes.map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
+    <nav aria-label={m.pagination} className={cn("flex w-full flex-wrap items-center gap-4 rounded-box border border-line bg-bg py-2 pe-2 ps-4 text-[13px] text-ink-2", className)}>
+      <label className="flex items-center gap-2">
+        <span>{m.itemsPerPage}</span>
+        <span className="relative inline-flex h-8 rounded-lg border border-line-2 bg-bg transition-colors hover:border-ss-blue-200 [&:has(select:open)>svg]:rotate-180">
+          <select
+            value={size}
+            onChange={(e) => {
+              setSize(+e.target.value);
+              setP(1);
+            }}
+            className="select-picker h-full cursor-pointer rounded-lg bg-transparent pe-7 ps-2.5 text-[13px] text-ink focus-visible:outline-offset-2"
+          >
+            {pageSizes.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+          <ChevronDown aria-hidden className="pointer-events-none absolute end-2 top-[calc(50%-7px)] size-3.5 text-ink-2 transition-transform duration-150 ease-standard" />
+        </span>
       </label>
-      <span className="flex flex-1 items-center px-4 text-ink-2" aria-live="polite">
+      <span aria-live="polite" className="tabular-nums">
         {m.itemRange(from, to, total)}
       </span>
-      <label className="flex items-center border-s border-line">
-        <span className="sr-only">{m.pageNumber}</span>
-        <select value={cur} onChange={(e) => setP(+e.target.value)} className={sel}>
-          {Array.from({ length: pages }, (_, i) => (
-            <option key={i} value={i + 1}>
-              {i + 1}
-            </option>
-          ))}
-        </select>
-        <span className="hidden pe-4 text-ink-2 sm:inline">{m.ofPages(pages)}</span>
-      </label>
-      {[
-        { d: -1, label: m.previousPage, icon: <ChevronLeft className="size-4 rtl:rotate-180" /> },
-        { d: 1, label: m.nextPage, icon: <ChevronRight className="size-4 rtl:rotate-180" /> },
-      ].map((b) => (
-        <button
-          key={b.d}
-          type="button"
-          aria-label={b.label}
-          disabled={(b.d < 0 && cur === 1) || (b.d > 0 && cur === pages)}
-          onClick={() => setP(cur + b.d)}
-          className="flex w-10 items-center justify-center border-s border-line hover:bg-layer-hover disabled:cursor-not-allowed disabled:text-placeholder focus-visible:outline-offset-[-2px]"
-        >
-          {b.icon}
+      <span className="flex-1" />
+      <div className="flex items-center gap-0.5">
+        <button type="button" aria-label={m.previousPage} disabled={cur === 1} onClick={() => setP(cur - 1)} className={pgArrow}>
+          <ChevronLeft className="size-4 rtl:rotate-180" />
         </button>
-      ))}
-    </div>
-  );
-}
-
-export function PaginationNav({ pages, page, defaultPage = 1, onPageChange, label, className }: { pages: number; page?: number; defaultPage?: number; onPageChange?: (page: number) => void; label?: string; className?: string }) {
-  const m = useMessages();
-  const [raw, setP] = useControllableState(page, defaultPage, onPageChange);
-  const p = Math.min(Math.max(1, raw), Math.max(1, pages));
-  const list = useMemo(() => {
-    const s = new Set([1, pages, p - 1, p, p + 1].filter((n) => n >= 1 && n <= pages));
-    return [...s].sort((a, b) => a - b);
-  }, [p, pages]);
-  return (
-    <nav aria-label={label ?? m.pagination} className={className}>
-      <ul className="flex items-center">
-        <li>
-          <button type="button" aria-label={m.previousPage} disabled={p === 1} onClick={() => setP(p - 1)} className="inline-flex size-10 items-center justify-center rounded-box hover:bg-layer-hover disabled:text-placeholder">
-            <ChevronLeft className="size-4 rtl:rotate-180" />
-          </button>
-        </li>
-        {list.map((n, i) => (
-          <li key={n} className="contents">
-            {i > 0 && n - list[i - 1] > 1 && (
-              <span aria-hidden className="inline-flex size-10 items-center justify-center text-ink-2">
-                …
-              </span>
-            )}
+        {pageList(cur, pages).map((n, i) =>
+          n === 0 ? (
+            <span key={`g${i}`} aria-hidden className="w-6 text-center text-ink-3">
+              …
+            </span>
+          ) : (
             <button
+              key={n}
               type="button"
-              aria-current={n === p ? "page" : undefined}
               aria-label={m.page(n)}
+              aria-current={n === cur ? "page" : undefined}
               onClick={() => setP(n)}
-              className={cn("relative inline-flex size-10 items-center justify-center rounded-box text-sm", n === p ? "bg-primary font-semibold text-on-color" : "text-ink-2 hover:bg-layer-hover hover:text-ink")}
+              className={cn(pgBtn, n === cur ? "bg-primary text-white" : "text-ink hover:bg-hover")}
             >
               {n}
             </button>
-          </li>
-        ))}
+          ),
+        )}
+        <button type="button" aria-label={m.nextPage} disabled={cur === pages} onClick={() => setP(cur + 1)} className={pgArrow}>
+          <ChevronRight className="size-4 rtl:rotate-180" />
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+export function PaginationNav({
+  pages,
+  page,
+  defaultPage = 1,
+  onPageChange,
+  variant = "numbers",
+  label,
+  className,
+}: {
+  pages: number;
+  page?: number;
+  defaultPage?: number;
+  onPageChange?: (page: number) => void;
+  /** "dots" suits carousels and onboarding with a few pages. */
+  variant?: "numbers" | "dots";
+  label?: string;
+  className?: string;
+}) {
+  const m = useMessages();
+  const [raw, setP] = useControllableState(page, defaultPage, onPageChange);
+  const p = Math.min(Math.max(1, raw), Math.max(1, pages));
+  const list = useMemo(() => (variant === "dots" ? Array.from({ length: pages }, (_, i) => i + 1) : pageList(p, pages)), [p, pages, variant]);
+  return (
+    <nav aria-label={label ?? m.pagination} className={className}>
+      <ul className="m-0 flex list-none items-center gap-2 p-0">
         <li>
-          <button type="button" aria-label={m.nextPage} disabled={p >= pages} onClick={() => setP(p + 1)} className="inline-flex size-10 items-center justify-center rounded-box hover:bg-layer-hover disabled:text-placeholder">
+          <button type="button" aria-label={m.previousPage} disabled={p === 1} onClick={() => setP(p - 1)} className={pgArrow}>
+            <ChevronLeft className="size-4 rtl:rotate-180" />
+          </button>
+        </li>
+        <li className={cn("flex items-center", variant === "dots" ? "gap-1.5" : "gap-0.5")}>
+          {list.map((n, i) =>
+            n === 0 ? (
+              <span key={`g${i}`} aria-hidden className="w-6 text-center text-ink-3">
+                …
+              </span>
+            ) : variant === "dots" ? (
+              <button
+                key={n}
+                type="button"
+                aria-current={n === p ? "page" : undefined}
+                aria-label={m.page(n)}
+                onClick={() => setP(n)}
+                className={cn("h-2 rounded-full transition-[width,background-color] duration-[240ms] ease-expressive", n === p ? "w-6 bg-primary" : "w-2 bg-line-2 hover:bg-line-strong")}
+              />
+            ) : (
+              <button
+                key={n}
+                type="button"
+                aria-current={n === p ? "page" : undefined}
+                aria-label={m.page(n)}
+                onClick={() => setP(n)}
+                className={cn(pgBtn, n === p ? "bg-primary text-white" : "text-ink hover:bg-hover")}
+              >
+                {n}
+              </button>
+            ),
+          )}
+        </li>
+        <li>
+          <button type="button" aria-label={m.nextPage} disabled={p >= pages} onClick={() => setP(p + 1)} className={pgArrow}>
             <ChevronRight className="size-4 rtl:rotate-180" />
           </button>
         </li>
@@ -307,7 +366,7 @@ export function MenuList({ items, onItemSelect, label, className }: { items: rea
         if (e.key === "Home") els[0]?.focus();
         if (e.key === "End") els[els.length - 1]?.focus();
       }}
-      className={cn("min-w-48 rounded-box border border-line bg-layer-2 p-1 shadow-[0_8px_24px_rgb(15_23_42/0.14)] animate-pop", className)}
+      className={cn("min-w-48 rounded-box border border-line bg-layer-2 p-1 shadow-ui-3 animate-pop", className)}
     >
       {items.map((it, n) =>
         it.divider ? (
@@ -326,8 +385,8 @@ export function MenuList({ items, onItemSelect, label, className }: { items: rea
               }
             }}
             className={cn(
-              "flex h-9 cursor-pointer items-center justify-between gap-6 rounded-lg px-3 text-sm focus-visible:outline-offset-[-2px]",
-              it.disabled ? "cursor-not-allowed text-placeholder" : it.danger ? "text-danger hover:bg-danger-strong hover:text-white focus:bg-danger-strong focus:text-white" : "text-ink-2 hover:bg-layer-hover hover:text-ink focus:bg-layer-hover",
+              "flex min-h-9 cursor-pointer items-center justify-between gap-6 rounded-lg px-2.5 py-1.5 text-sm outline-none transition-colors duration-[70ms]",
+              it.disabled ? "cursor-not-allowed text-ink-3" : it.danger ? "text-danger-text hover:bg-danger-bg focus:bg-danger-bg" : "text-ink hover:bg-hover focus:bg-hover",
             )}
           >
             {it.label}
@@ -370,7 +429,7 @@ export function OverflowMenu({ items, label, onItemSelect, align = "end", vertic
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => (open ? setOpen(false) : openAndFocus())}
-        className={cn("inline-flex size-10 items-center justify-center rounded-box text-ink hover:bg-layer-hover", open && "bg-layer-hover")}
+        className={cn("inline-flex size-10 items-center justify-center rounded-box text-ink transition-[background-color,transform] duration-[110ms] hover:bg-hover active:scale-[.94]", open && "bg-press")}
       >
         {vertical ? <MoreVertical className="size-4" /> : <MoreHorizontal className="size-4" />}
       </button>
@@ -400,10 +459,10 @@ export function MenuButton({ label, items, kind = "primary", onItemSelect, class
         aria-expanded={open}
         onClick={() => (open ? setOpen(false) : openAndFocus())}
         className={cn(
-          "inline-flex h-10 items-center gap-6 rounded-box px-4 text-sm font-medium transition-colors",
-          kind === "primary" && "bg-primary text-on-color hover:bg-primary-hover",
-          kind === "tertiary" && "border border-primary bg-bg text-link hover:bg-tint",
-          kind === "ghost" && "text-link hover:bg-tint",
+          "inline-flex h-10 items-center gap-2.5 rounded-box border px-4 text-sm transition-[background-color,border-color,color,transform] duration-[110ms] ease-standard active:scale-[.97]",
+          kind === "primary" && "border-transparent bg-primary text-on-color hover:bg-primary-hover active:bg-primary-active",
+          kind === "tertiary" && "border-tertiary-border bg-transparent text-tertiary-text hover:border-primary hover:bg-primary hover:text-white",
+          kind === "ghost" && "border-transparent text-link hover:bg-hover active:bg-press",
         )}
       >
         {label}
@@ -540,7 +599,7 @@ export function NavigationMenu({ items, label, className }: { items: readonly Na
         ))}
       </ul>
       {panel && (
-        <div className="absolute start-0 top-full z-40 mt-1.5 w-[min(32rem,90vw)] rounded-box border border-line bg-layer-2 p-2 shadow-[0_8px_24px_rgb(15_23_42/0.14)] animate-pop">
+        <div className="absolute start-0 top-full z-40 mt-1.5 w-[min(32rem,90vw)] rounded-box border border-line bg-layer-2 p-2 shadow-ui-3 animate-pop">
           <ul className="grid gap-1 sm:grid-cols-2">
             {panel.map((l) => (
               <li key={l.href}>
@@ -594,7 +653,7 @@ export function Command({ groups, onItemSelect, placeholder, emptyText, classNam
     onItemSelect?.(it);
   };
   return (
-    <div className={cn("w-full max-w-md overflow-hidden rounded-box border border-line bg-layer-2 shadow-[0_8px_24px_rgb(15_23_42/0.12)]", className)}>
+    <div className={cn("w-full max-w-md overflow-hidden rounded-box border border-line bg-layer-2 shadow-ui-3", className)}>
       <div className="flex items-center gap-2 border-b border-line px-3">
         <Search aria-hidden className="size-4 text-ink-2" />
         <input
@@ -630,7 +689,7 @@ export function Command({ groups, onItemSelect, placeholder, emptyText, classNam
         {filtered.length === 0 && <p className="py-6 text-center text-sm text-ink-2">{emptyText ?? m.noMatches}</p>}
         {filtered.map((g) => (
           <div key={g.heading} role="group" aria-label={g.heading}>
-            <p className="px-2 pb-1 pt-2 text-xs font-medium text-ink-2">{g.heading}</p>
+            <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-3">{g.heading}</p>
             {g.items.map((it) => {
               const idx = flat.indexOf(it);
               return (
@@ -643,9 +702,9 @@ export function Command({ groups, onItemSelect, placeholder, emptyText, classNam
                   onMouseEnter={() => setActive(idx)}
                   onClick={() => run(it)}
                   className={cn(
-                    "flex h-9 items-center gap-2 rounded-lg px-2 text-sm [&>svg]:size-4 [&>svg]:text-ink-2",
-                    it.disabled ? "cursor-not-allowed text-placeholder" : "cursor-pointer text-ink",
-                    idx === active && "bg-layer-hover",
+                    "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-[70ms] [&>svg]:size-4 [&>svg]:text-ink-2",
+                    it.disabled ? "cursor-not-allowed text-ink-3" : "cursor-pointer text-ink",
+                    idx === active && "bg-hover",
                   )}
                 >
                   {it.icon}
@@ -674,6 +733,12 @@ export interface UIShellNavItem {
   id?: string;
   label: string;
   href?: string;
+  /** Shown before the label, and alone when the menu is collapsed to a rail. */
+  icon?: ReactNode;
+  /** Sub-items. The parent becomes a button that opens and closes them. */
+  children?: readonly UIShellNavItem[];
+  /** Start with this group open. */
+  defaultOpen?: boolean;
 }
 
 export interface UIShellProps {
@@ -689,9 +754,12 @@ export interface UIShellProps {
   activeItem?: string;
   defaultActiveItem?: string;
   onActiveItemChange?: (id: string) => void;
+  /** false collapses the side menu to an icon rail. */
   navOpen?: boolean;
   defaultNavOpen?: boolean;
   onNavOpenChange?: (open: boolean) => void;
+  /** Hide the top bar. */
+  hideHeader?: boolean;
   /** The page content. */
   children?: ReactNode;
   className?: string;
@@ -700,7 +768,13 @@ export interface UIShellProps {
 /** An icon button styled for the UIShell header. */
 export function UIShellAction({ label, icon, onClick }: { label: string; icon: ReactNode; onClick?: () => void }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="inline-flex size-12 items-center justify-center hover:bg-white/10 [&>svg]:size-5">
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="inline-grid size-8 place-items-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-[110ms] hover:bg-hover hover:text-ink active:scale-90 [&>svg]:size-4"
+    >
       {icon}
     </button>
   );
@@ -719,6 +793,7 @@ export function UIShell({
   navOpen,
   defaultNavOpen = true,
   onNavOpenChange,
+  hideHeader,
   children,
   className,
 }: UIShellProps) {
@@ -726,53 +801,98 @@ export function UIShell({
   const [nav, setNav] = useControllableState(navOpen, defaultNavOpen, onNavOpenChange);
   const idOf = (l: UIShellNavItem) => l.id ?? l.label;
   const [active, setActive] = useControllableState(activeItem, defaultActiveItem ?? (navItems?.[0] ? idOf(navItems[0]) : ""), onActiveItemChange);
+  // Groups start open when they hold the active item.
+  const [openGroups, setOpenGroups] = useState<Set<string>>(
+    () => new Set((navItems ?? []).filter((g) => g.defaultOpen || g.children?.some((c) => idOf(c) === active)).map(idOf)),
+  );
   const hasNav = !!navItems?.length;
+  const panel = "rounded-lg border border-line bg-bg";
+  const row = (l: UIShellNavItem, sub: boolean) => {
+    const id = idOf(l);
+    const on = active === id;
+    const cls = cn(
+      "flex h-8 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-[9px] text-start text-[13px] transition-colors duration-[70ms] [&>svg]:size-4 [&>svg]:shrink-0",
+      sub && "ps-[35px]",
+      on ? "bg-layer-selected font-semibold text-heading" : "text-ink-2 hover:bg-hover hover:text-ink",
+    );
+    const inner = (
+      <>
+        {l.icon}
+        <span className={cn(!nav && "sr-only")}>{l.label}</span>
+      </>
+    );
+    return l.href ? (
+      <a key={id} href={l.href} title={nav ? undefined : l.label} aria-current={on ? "page" : undefined} onClick={() => setActive(id)} className={cls}>
+        {inner}
+      </a>
+    ) : (
+      <button key={id} type="button" title={nav ? undefined : l.label} aria-current={on ? "page" : undefined} onClick={() => setActive(id)} className={cls}>
+        {inner}
+      </button>
+    );
+  };
   return (
-    <div className={cn("flex w-full flex-col overflow-hidden rounded-box border border-line", className)}>
-      <header className="flex h-12 shrink-0 items-center bg-[#161b22] text-[#f1f5f9]">
-        {hasNav && (
-          <button type="button" aria-label={nav ? m.closeMenu : m.openMenu} aria-expanded={nav} onClick={() => setNav(!nav)} className="inline-flex size-12 items-center justify-center hover:bg-white/10">
-            <MenuIcon className="size-5" />
-          </button>
-        )}
-        <a href={homeHref} className="flex h-full items-center gap-1 px-4 text-sm">
-          <span className="font-semibold">{product}</span>
-          {portal && <span className="text-[#cbd5e1]">{portal}</span>}
-        </a>
-        {headerLinks && headerLinks.length > 0 && (
-          <nav aria-label={typeof portal === "string" ? portal : m.mainNavigation} className="hidden h-full md:flex">
-            {headerLinks.map((l) => (
-              <a key={l.href} href={l.href} className="flex h-full items-center px-4 text-sm text-[#cbd5e1] hover:bg-white/10 hover:text-white">
-                {l.label}
-              </a>
-            ))}
-          </nav>
-        )}
-        {actions && <div className="ms-auto flex">{actions}</div>}
-      </header>
-      <div className="flex min-h-0 flex-1 bg-bg">
-        {hasNav && nav && (
-          <nav aria-label={m.sideNavigation} className="w-52 shrink-0 border-e border-line bg-layer py-2">
-            {navItems!.map((l) => {
-              const id = idOf(l);
-              const cls = cn(
-                "relative flex h-8 w-full items-center px-4 text-start text-sm",
-                active === id ? "bg-layer-selected font-semibold text-ink before:absolute before:inset-y-0 before:start-0 before:w-1 before:bg-accent" : "text-ink-2 hover:bg-layer-hover hover:text-ink",
-              );
-              return l.href ? (
-                <a key={id} href={l.href} aria-current={active === id ? "page" : undefined} onClick={() => setActive(id)} className={cls}>
+    <div className={cn("grid h-[380px] w-full grid-cols-[auto_1fr] grid-rows-[auto_1fr] gap-1.5 overflow-hidden rounded-box border border-line bg-canvas p-1.5 text-[13px]", hideHeader && "grid-rows-[1fr]", className)}>
+      {!hideHeader && (
+        <header className={cn(panel, "col-span-full flex h-11 items-center gap-2.5 px-2")}>
+          {hasNav && <UIShellAction label={nav ? m.closeMenu : m.openMenu} icon={<MenuIcon />} onClick={() => setNav(!nav)} />}
+          <a href={homeHref} className="flex items-center gap-1 text-xs tracking-[.02em] text-heading">
+            <b className="font-semibold">{product}</b>
+            {portal && <span className="text-ink-2">{portal}</span>}
+          </a>
+          {headerLinks && headerLinks.length > 0 && (
+            <nav aria-label={typeof portal === "string" ? portal : m.mainNavigation} className="ms-4 hidden items-center gap-1 md:flex">
+              {headerLinks.map((l) => (
+                <a key={l.href} href={l.href} className="rounded-md px-2.5 py-1.5 text-ink-2 transition-colors hover:bg-hover hover:text-ink">
                   {l.label}
                 </a>
-              ) : (
-                <button key={id} type="button" aria-current={active === id ? "page" : undefined} onClick={() => setActive(id)} className={cls}>
-                  {l.label}
+              ))}
+            </nav>
+          )}
+          <span className="flex-1" />
+          {actions && <div className="flex items-center gap-0.5">{actions}</div>}
+        </header>
+      )}
+      {hasNav ? (
+        <nav aria-label={m.sideNavigation} className={cn(panel, "overflow-y-auto overflow-x-hidden p-1.5 transition-[width] duration-[240ms] ease-expressive", nav ? "w-[200px]" : "w-[46px]")}>
+          {navItems!.map((l) => {
+            if (!l.children?.length) return row(l, false);
+            const gid = idOf(l);
+            const open = nav && openGroups.has(gid);
+            return (
+              <div key={gid}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  title={nav ? undefined : l.label}
+                  onClick={() => {
+                    if (!nav) setNav(true);
+                    setOpenGroups((s) => {
+                      const n = new Set(s);
+                      if (n.has(gid) && nav) n.delete(gid);
+                      else n.add(gid);
+                      return n;
+                    });
+                  }}
+                  className="flex h-8 w-full items-center gap-2.5 whitespace-nowrap rounded-md px-[9px] text-start text-[13px] text-ink-2 transition-colors hover:bg-hover hover:text-ink [&>svg]:size-4 [&>svg]:shrink-0"
+                >
+                  {l.icon}
+                  <span className={cn(!nav && "sr-only")}>{l.label}</span>
+                  {nav && <ChevronDown aria-hidden className={cn("ms-auto !size-3.5 transition-transform duration-[240ms] ease-expressive", open && "rotate-180")} />}
                 </button>
-              );
-            })}
-          </nav>
-        )}
-        <main className="min-w-0 flex-1 overflow-auto p-6">{children}</main>
-      </div>
+                <div className={cn("grid transition-[grid-template-rows] duration-[240ms] ease-expressive", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                  <div className="overflow-hidden" inert={!open}>
+                    {l.children.map((c) => row(c, true))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+      ) : (
+        <span />
+      )}
+      <main className={cn(panel, "min-w-0 overflow-auto p-[18px] text-sm")}>{children}</main>
     </div>
   );
 }

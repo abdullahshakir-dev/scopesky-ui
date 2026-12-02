@@ -11,11 +11,31 @@ import { useMessages } from "./locale.js";
 
 export type Kind = "success" | "warning" | "error" | "info";
 
-const kindStyle: Record<Kind, { bar: string; bg: string; icon: ReactNode }> = {
-  success: { bar: "border-s-success", bg: "bg-success-bg", icon: <CheckCircle2 className="size-5 fill-success text-bg" /> },
-  warning: { bar: "border-s-warning", bg: "bg-warning-bg", icon: <AlertTriangle className="size-5 fill-warning text-ink" /> },
-  error: { bar: "border-s-danger", bg: "bg-danger-bg", icon: <CircleAlert className="size-5 fill-danger text-bg" /> },
-  info: { bar: "border-s-info", bg: "bg-info-bg", icon: <Info className="size-5 fill-info text-bg" /> },
+const kindStyle: Record<Kind, { bar: string; bg: string; icon: ReactNode; toast: string }> = {
+  success: {
+    bar: "border-[color-mix(in_srgb,var(--success)_35%,transparent)]",
+    bg: "bg-success-bg",
+    icon: <CheckCircle2 className="size-4 text-success" />,
+    toast: "bg-[rgb(66_190_101/0.18)] text-[#6fdc8c]",
+  },
+  warning: {
+    bar: "border-[color-mix(in_srgb,var(--warning-strong)_35%,transparent)]",
+    bg: "bg-warning-bg",
+    icon: <AlertTriangle className="size-4 text-warning-strong dark:text-warning" />,
+    toast: "bg-[rgb(241_194_27/0.18)] text-[#f1c21b]",
+  },
+  error: {
+    bar: "border-[color-mix(in_srgb,var(--danger)_35%,transparent)]",
+    bg: "bg-danger-bg",
+    icon: <CircleAlert className="size-4 text-danger" />,
+    toast: "bg-[rgb(250_77_86/0.18)] text-[#ff8389]",
+  },
+  info: {
+    bar: "border-[color-mix(in_srgb,var(--info)_30%,transparent)]",
+    bg: "bg-info-bg",
+    icon: <Info className="size-4 text-info" />,
+    toast: "bg-[rgb(101_192_233/0.18)] text-[#65c0e9]",
+  },
 };
 
 export interface NotificationProps {
@@ -43,23 +63,26 @@ export function Notification({ kind = "info", title, subtitle, children, variant
     <div
       role={kind === "error" || kind === "warning" ? "alert" : "status"}
       className={cn(
-        "relative flex w-full items-start gap-3 overflow-hidden rounded-box border-s-4 text-sm text-ink",
-        k.bar,
-        lowContrast ? k.bg : "bg-inverse text-inverse-ink",
-        lowContrast && "border border-s-4 border-black/10 dark:border-white/10",
-        variant === "toast" ? "max-w-sm flex-col gap-1 py-3 ps-4 pe-12 shadow-[0_8px_24px_rgb(15_23_42/0.16)]" : "min-h-12 py-3 ps-4 pe-2",
+        "relative flex w-full items-start gap-3 overflow-hidden rounded-box border text-sm",
+        variant === "toast"
+          ? "max-w-[460px] flex-col gap-0.5 border-white/10 bg-[rgb(17_17_17/0.9)] py-2.5 ps-3 pe-12 text-[#f4f4f4] shadow-[0_18px_40px_rgb(0_0_0/0.28),0_2px_6px_rgb(0_0_0/0.18)] backdrop-blur-[14px] backdrop-saturate-[1.4] animate-toast dark:bg-[rgb(38_38_38/0.92)]"
+          : cn("min-h-12 py-3 ps-3.5 pe-3 animate-msg-in", lowContrast ? cn(k.bg, k.bar, "text-ink") : "border-transparent bg-inverse text-inverse-ink"),
         className,
       )}
     >
-      <span className={cn("shrink-0", variant === "toast" && "absolute start-4 top-3.5")}>{k.icon}</span>
-      <div className={cn("flex flex-1 flex-wrap items-baseline gap-x-2 gap-y-1", variant === "toast" && "flex-col ps-8")}>
-        <p className="font-semibold">{title}</p>
-        {subtitle && <p>{subtitle}</p>}
+      {variant === "toast" ? (
+        <span className={cn("absolute start-3 top-2.5 inline-flex size-7 items-center justify-center rounded-full [&>svg]:size-4 [&>svg]:text-current [&>svg]:[stroke-width:2.2]", k.toast)}>{k.icon}</span>
+      ) : (
+        <span className="mt-0.5 shrink-0">{k.icon}</span>
+      )}
+      <div className={cn("flex flex-1 flex-wrap items-baseline gap-x-1.5 gap-y-1", variant === "toast" && "min-h-7 flex-col justify-center gap-0 ps-10")}>
+        <p className={cn("font-semibold", variant === "toast" && "text-white")}>{title}</p>
+        {subtitle && <p className={cn(variant === "toast" && "text-[13px] text-[#c6c6c6]")}>{subtitle}</p>}
         {children}
-        {variant === "toast" && timestamp && <p className={cn("mt-2 text-xs", lowContrast ? "text-ink-2" : "opacity-80")}>{timestamp}</p>}
+        {variant === "toast" && timestamp && <p className="mt-1 text-xs text-[#a8a8a8]">{timestamp}</p>}
       </div>
       {actionText && onAction && (
-        <Button kind="ghost" size="sm" onClick={onAction} className={cn("!pe-4 shrink-0", variant === "toast" ? "ms-8 self-start" : "self-center")}>
+        <Button kind="ghost" size="sm" onClick={onAction} className={cn("shrink-0", variant === "toast" ? "ms-10 mt-1 h-[30px] self-start bg-white/10 font-semibold text-[#9dd8f3] hover:bg-white/15 active:bg-white/15" : "self-center")}>
           {actionText}
         </Button>
       )}
@@ -68,7 +91,10 @@ export function Notification({ kind = "info", title, subtitle, children, variant
           type="button"
           aria-label={m.closeNotification}
           onClick={onClose}
-          className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-black/5 dark:hover:bg-white/10", variant === "toast" && "absolute end-2 top-2")}
+          className={cn(
+            "inline-flex shrink-0 items-center justify-center transition-[background-color,color,transform] duration-[110ms] active:scale-90",
+            variant === "toast" ? "absolute end-2.5 top-2.5 size-7 rounded-full text-[#a8a8a8] hover:bg-white/10 hover:text-white" : "size-8 rounded-lg text-ink-2 hover:bg-black/5 hover:text-ink dark:hover:bg-white/10",
+          )}
         >
           <X className="size-4" />
         </button>
@@ -145,25 +171,25 @@ export function Modal({
         aria-labelledby={`${id}-h`}
         aria-busy={primaryLoading || undefined}
         className={cn(
-          "flex w-full flex-col overflow-hidden rounded-xl border border-line bg-layer-2 text-ink shadow-[0_24px_64px_rgb(15_23_42/0.25)] animate-pop",
-          size === "xs" ? "max-w-sm" : size === "sm" ? "max-w-lg" : "max-w-2xl",
+          "flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-box bg-bg text-ink shadow-ui-3 animate-dialog",
+          size === "xs" ? "max-w-[400px]" : size === "sm" ? "max-w-[560px]" : "max-w-[760px]",
           className,
         )}
       >
-        <div className="relative px-6 pt-6 pe-14">
+        <div className="relative px-6 pt-5 pb-2 pe-14">
           {label && <p className="text-xs text-ink-2">{label}</p>}
-          <h2 id={`${id}-h`} className="mt-1 text-xl">
+          <h2 id={`${id}-h`} className="text-xl font-normal text-heading">
             {heading}
           </h2>
-          <button type="button" aria-label={m.close} onClick={close} className="absolute end-3 top-3 inline-flex size-9 items-center justify-center rounded-lg text-ink-2 hover:bg-layer-hover hover:text-ink">
-            <X className="size-5" />
+          <button type="button" aria-label={m.close} onClick={close} className="absolute end-4 top-4 inline-flex size-8 items-center justify-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-[110ms] hover:bg-hover hover:text-ink active:scale-90">
+            <X className="size-4" />
           </button>
         </div>
-        <div className="px-6 pb-8 pt-2 text-sm leading-6 text-ink-2">{children}</div>
+        <div className="overflow-auto px-6 pb-5 pt-2 text-sm leading-6 text-ink-2">{children}</div>
         {footer !== undefined ? (
-          footer && <div className="flex justify-end gap-2 border-t border-line bg-layer px-6 py-4">{footer}</div>
+          footer && <div className="flex justify-end gap-2 border-t border-line px-5 py-3.5">{footer}</div>
         ) : (
-          <div className="flex justify-end gap-2 border-t border-line bg-layer px-6 py-4">
+          <div className="flex justify-end gap-2 border-t border-line px-5 py-3.5">
             <Button
               kind="tertiary"
               size="md"
@@ -204,7 +230,8 @@ export function ProgressBar({
   max = 100,
   helper,
   status = "active",
-  size = "big",
+  size = "md",
+  showValue = true,
   className,
 }: {
   label: string;
@@ -213,16 +240,20 @@ export function ProgressBar({
   max?: number;
   helper?: ReactNode;
   status?: "active" | "finished" | "error";
-  size?: "big" | "small";
+  /** Bar height: 4 / 8 / 12px. "big" and "small" are kept as aliases of md and sm. */
+  size?: "sm" | "md" | "lg" | "big" | "small";
+  /** Shows the percentage beside the label. */
+  showValue?: boolean;
   className?: string;
 }) {
   const m = useMessages();
   const indeterminate = value === undefined;
   const pct = indeterminate ? 0 : Math.min(100, (value / max) * 100);
   return (
-    <div className={cn("flex w-full flex-col gap-2", className)}>
-      <div className="flex items-center justify-between text-sm text-ink">
-        <span>{label}</span>
+    <div className={cn("flex w-full max-w-[440px] flex-col", className)}>
+      <div className="mb-2 flex items-center justify-between gap-3 text-[13px] text-ink">
+        <span className="font-medium">{label}</span>
+        {status === "active" && showValue && !indeterminate && <span className="tabular-nums text-ink-2">{Math.round(pct)}%</span>}
         {status === "finished" && <CheckCircle2 aria-label={m.finished} role="img" className="size-4 fill-success text-bg" />}
         {status === "error" && <CircleAlert aria-label={m.error} role="img" className="size-4 fill-danger text-bg" />}
       </div>
@@ -232,18 +263,18 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={indeterminate ? undefined : value}
-        className={cn("relative w-full overflow-hidden rounded-full bg-line", size === "big" ? "h-2" : "h-1.5")}
+        className={cn("relative w-full overflow-hidden rounded-full bg-layer-hover", size === "sm" || size === "small" ? "h-1" : size === "lg" ? "h-3" : "h-2")}
       >
         {indeterminate ? (
           <div className="absolute inset-0 animate-shimmer bg-[linear-gradient(90deg,transparent_0%,var(--accent)_40%,var(--primary)_60%,transparent_100%)] bg-[length:200%_100%]" />
         ) : (
           <div
-            className={cn("h-full rounded-full transition-[width] duration-300", status === "error" ? "bg-danger" : status === "finished" ? "bg-success" : "bg-accent")}
+            className={cn("h-full rounded-full transition-[width,background-color] duration-300 ease-standard", status === "error" ? "bg-danger" : status === "finished" ? "bg-success" : "bg-accent")}
             style={{ width: `${status === "error" ? 100 : pct}%` }}
           />
         )}
       </div>
-      {helper && <p className={cn("text-xs", status === "error" ? "text-danger-text" : "text-ink-2")}>{helper}</p>}
+      {helper && <p aria-live="polite" className={cn("mt-1.5 text-xs", status === "error" ? "text-danger-text" : status === "finished" ? "text-success-text" : "text-ink-3")}>{helper}</p>}
     </div>
   );
 }
@@ -252,39 +283,64 @@ export function ProgressIndicator({
   steps,
   current,
   vertical,
+  size = "sm",
+  onStepClick,
   className,
 }: {
-  steps: readonly { label: ReactNode; note?: ReactNode; invalid?: boolean }[];
+  steps: readonly { label: ReactNode; note?: ReactNode; invalid?: boolean; disabled?: boolean }[];
+  /** Index of the current step. steps.length means every step is done. */
   current: number;
   vertical?: boolean;
+  /** 24px or 32px circles. */
+  size?: "sm" | "lg";
+  /** Lets people jump back to a finished step. */
+  onStepClick?: (index: number) => void;
   className?: string;
 }) {
   const m = useMessages();
   const stateText = { complete: m.stepComplete, current: m.stepCurrent, incomplete: m.stepIncomplete, invalid: m.stepInvalid };
+  const lg = size === "lg";
   return (
-    <ol className={cn("flex w-full", vertical ? "flex-col gap-0" : "flex-row", className)}>
+    <ol className={cn("m-0 flex w-full list-none p-0", vertical ? "max-w-[340px] flex-col" : "max-w-[720px]", className)}>
       {steps.map((s, i) => {
-        const state = s.invalid ? "invalid" : i < current ? "complete" : i === current ? "current" : "incomplete";
+        const done = i < current;
+        const state = s.invalid && i <= current ? "invalid" : done ? "complete" : i === current ? "current" : "incomplete";
+        const last = i === steps.length - 1;
+        const Txt = onStepClick && done ? "button" : "span";
         return (
-          <li key={i} aria-current={state === "current" ? "step" : undefined} className={cn("flex-1", vertical ? "flex gap-2 pb-6" : "flex min-w-0 flex-col")}>
-            <span className={cn(vertical ? "hidden" : "h-0.5 w-full", state === "complete" || state === "current" ? "bg-accent" : "bg-line-2")} />
-            <div className={cn("flex items-start gap-2", vertical ? "" : "pt-2 pe-4")}>
-              <span className="mt-0.5 shrink-0">
-                {state === "complete" && <CheckCircle2 aria-hidden className="size-4 text-accent" />}
-                {state === "current" && (
-                  <span aria-hidden className="relative block size-4 rounded-full border-2 border-accent">
-                    <span className="absolute inset-[3px] rounded-full bg-accent" />
-                  </span>
+          <li
+            key={i}
+            aria-current={state === "current" ? "step" : undefined}
+            className={cn("relative min-w-0", vertical ? cn("grid gap-x-3.5", lg ? "grid-cols-[32px_1fr]" : "grid-cols-[24px_1fr]") : last ? "flex-none" : "flex-[1_1_0]")}
+          >
+            <div className={cn("flex items-center", vertical && "row-span-2 flex-col")}>
+              <span
+                key={state}
+                aria-hidden
+                className={cn(
+                  "grid shrink-0 place-items-center rounded-full font-medium leading-none transition-[background-color,color,box-shadow] duration-300 ease-standard",
+                  lg ? "size-8 text-sm [&>svg]:size-[18px]" : "size-6 text-xs [&>svg]:size-3.5",
+                  state === "invalid" ? "bg-[#b91c1c] text-white" : state === "incomplete" ? "bg-layer-hover text-ink-2" : "bg-primary text-on-color",
+                  state === "current" && "animate-step-pop shadow-[0_0_0_4px_color-mix(in_srgb,var(--primary)_18%,transparent)]",
+                  s.disabled && state === "incomplete" && "opacity-45",
                 )}
-                {state === "incomplete" && <span aria-hidden className="block size-4 rounded-full border-2 border-line-strong" />}
-                {state === "invalid" && <CircleAlert aria-hidden className="size-4 fill-danger text-bg" />}
+              >
+                {state === "invalid" ? <b className="font-bold">!</b> : done ? <Check strokeWidth={2.6} /> : i + 1}
               </span>
-              <span className="min-w-0">
-                <span className={cn("block truncate text-sm", state === "incomplete" ? "text-ink-2" : "text-ink")}>{s.label}</span>
-                {s.note && <span className={cn("block text-xs", s.invalid ? "text-danger-text" : "text-ink-2")}>{s.note}</span>}
-                <span className="sr-only">{stateText[state]}</span>
-              </span>
+              {!last && (
+                <span className={cn("relative overflow-hidden rounded-[1px] bg-line", vertical ? "my-1 min-h-[30px] w-0.5 flex-1" : "mx-1 h-0.5 flex-1")}>
+                  <i className={cn("absolute inset-0 bg-primary transition-transform duration-500 ease-[cubic-bezier(.65,0,.35,1)]", vertical ? "origin-top" : "origin-left rtl:origin-right", done ? "scale-100" : vertical ? "scale-y-0" : "scale-x-0")} />
+                </span>
+              )}
             </div>
+            <Txt
+              {...(Txt === "button" ? { type: "button" as const, onClick: () => onStepClick?.(i) } : {})}
+              className={cn("block min-w-0 pe-3 text-start", vertical ? "mb-[18px] pt-0.5" : "mt-2.5", Txt === "button" && "cursor-pointer rounded-sm hover:[&>b]:text-link")}
+            >
+              <b className={cn("block leading-[1.43] transition-colors", lg ? "text-base" : "text-sm", state === "incomplete" ? "font-normal text-ink-2" : "font-medium text-ink")}>{s.label}</b>
+              {s.note && <small className={cn("block text-xs leading-4", state === "invalid" ? "text-danger-text" : "text-ink-3")}>{s.note}</small>}
+              <span className="sr-only">{stateText[state]}</span>
+            </Txt>
           </li>
         );
       })}
@@ -292,15 +348,60 @@ export function ProgressIndicator({
   );
 }
 
-export function Loading({ size = "large", label, className }: { size?: "large" | "small"; label?: string; className?: string }) {
+/** Spinner. "luma" is the ScopeSky brand loader (two blocks chasing round a square); "dots" suits chat replies. */
+export function Loading({
+  size = "large",
+  variant = "spinner",
+  label,
+  showLabel,
+  className,
+}: {
+  /** spinner: large 80px / small 16px. luma: sm 40 / md 65 / lg 96px ("large" = md, "small" = sm). */
+  size?: "large" | "small" | "sm" | "md" | "lg";
+  variant?: "spinner" | "luma" | "dots";
+  label?: string;
+  /** Shows the label under the loader instead of only to screen readers. */
+  showLabel?: boolean;
+  className?: string;
+}) {
   const m = useMessages();
+  const text = label ?? m.loading;
+  if (variant === "luma") {
+    const px = size === "sm" || size === "small" ? 40 : size === "lg" ? 96 : 65;
+    return (
+      <span role="status" className={cn("inline-flex flex-col items-center gap-3", className)}>
+        <span data-luma aria-hidden className="relative aspect-square shrink-0" style={{ width: px }}>
+          {[0, 1].map((k) => (
+            <i
+              key={k}
+              className="absolute animate-luma rounded-[50px]"
+              style={{ boxShadow: `inset 0 0 0 ${px >= 90 ? 4 : 3}px var(--luma-ink)`, animationDelay: k ? "-1.25s" : undefined }}
+            />
+          ))}
+        </span>
+        {label !== "" && <span className={showLabel ? "text-[13px] text-ink-2" : "sr-only"}>{text}</span>}
+      </span>
+    );
+  }
+  if (variant === "dots")
+    return (
+      <span role="status" className={cn("inline-flex items-center gap-2 text-sm text-ink-2", className)}>
+        <span aria-hidden className="inline-flex gap-[5px]">
+          {[0, 150, 300].map((d) => (
+            <i key={d} className="size-2 animate-dots rounded-full bg-accent" style={{ animationDelay: `${d}ms` }} />
+          ))}
+        </span>
+        {label !== "" && <span className={showLabel ? undefined : "sr-only"}>{text}</span>}
+      </span>
+    );
+  const big = size === "large" || size === "lg" || size === "md";
   return (
-    <span role="status" className={cn("inline-flex items-center", className)}>
-      <svg aria-hidden viewBox="0 0 100 100" className={cn("animate-spin text-accent [animation-duration:690ms]", size === "large" ? "size-20" : "size-4")}>
-        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border-subtle)" strokeWidth={size === "large" ? 10 : 14} />
-        <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth={size === "large" ? 10 : 14} strokeDasharray="264" strokeDashoffset="190" strokeLinecap="butt" />
+    <span role="status" className={cn("inline-flex flex-col items-center gap-3", className)}>
+      <svg aria-hidden viewBox="0 0 100 100" className={cn("animate-spin text-accent [animation-duration:690ms]", big ? "size-20" : "size-4")}>
+        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border-subtle)" strokeWidth={big ? 10 : 14} />
+        <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth={big ? 10 : 14} strokeDasharray="264" strokeDashoffset="190" strokeLinecap="butt" />
       </svg>
-      {label !== "" && <span className="sr-only">{label ?? m.loading}</span>}
+      {label !== "" && <span className={showLabel ? "text-[13px] text-ink-2" : "sr-only"}>{text}</span>}
     </span>
   );
 }
@@ -321,7 +422,7 @@ export function Skeleton({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        "block rounded-md bg-[linear-gradient(90deg,var(--layer-selected)_0%,var(--layer-hover)_50%,var(--layer-selected)_100%)] bg-[length:200%_100%] animate-shimmer",
+        "block rounded-md bg-[linear-gradient(90deg,var(--skeleton)_0%,var(--skeleton-hi)_40%,var(--skeleton)_80%)] bg-[length:300%_100%] animate-shimmer",
         className,
       )}
     />
@@ -350,9 +451,9 @@ export function Tooltip({ label, children, side = "top", className }: { label: R
         id={id}
         role="tooltip"
         className={cn(
-          "pointer-events-none absolute start-1/2 z-40 w-max max-w-56 -translate-x-1/2 rounded-lg bg-inverse px-3 py-1.5 text-xs text-inverse-ink shadow-md transition-opacity duration-100 rtl:translate-x-1/2",
+          "pointer-events-none absolute start-1/2 z-40 w-max max-w-[260px] -translate-x-1/2 rounded-lg bg-inverse px-2.5 py-1.5 text-[12.5px] leading-[1.4] text-inverse-ink shadow-ui-2 transition-[opacity,translate] duration-[110ms] ease-entrance rtl:translate-x-1/2",
           side === "top" ? "bottom-full mb-2" : "top-full mt-2",
-          open ? "opacity-100" : "opacity-0",
+          open ? "translate-y-0 opacity-100" : cn("opacity-0", side === "top" ? "translate-y-[3px]" : "-translate-y-[3px]"),
           className,
         )}
       >
@@ -397,7 +498,7 @@ export function Popover({ trigger, children, label, align = "start", caret = tru
           role="dialog"
           aria-label={label}
           className={cn(
-            "absolute top-full z-40 mt-2 w-72 rounded-box border border-line bg-layer-2 p-4 text-sm text-ink shadow-[0_8px_24px_rgb(15_23_42/0.14)] animate-pop",
+            "absolute top-full z-40 mt-2 w-72 rounded-box border border-line bg-layer-2 p-4 text-sm text-ink shadow-ui-3 animate-pop",
             align === "start" ? "start-0" : "end-0",
             className,
           )}
@@ -425,7 +526,21 @@ export function Toggletip({ label, children }: { label: string; children: ReactN
   );
 }
 
-export function AILabel({ size = "sm", title, label, children }: { size?: "xs" | "sm" | "md"; title?: ReactNode; label?: string; children: ReactNode }) {
+export function AILabel({
+  size = "md",
+  inline,
+  title,
+  label,
+  children,
+}: {
+  /** 20 / 26 / 32px tall. "xs" is kept as an alias of sm. */
+  size?: "xs" | "sm" | "md" | "lg";
+  /** Plain violet text instead of the gradient pill. */
+  inline?: boolean;
+  title?: ReactNode;
+  label?: string;
+  children: ReactNode;
+}) {
   const m = useMessages();
   return (
     <Popover
@@ -436,17 +551,24 @@ export function AILabel({ size = "sm", title, label, children }: { size?: "xs" |
           aria-label={label ?? m.aiShowExplanation}
           {...p}
           className={cn(
-            "inline-flex items-center justify-center gap-1 rounded-md border border-ink/80 bg-[linear-gradient(135deg,var(--layer)_0%,var(--tint)_100%)] font-semibold text-ink hover:border-ink",
-            size === "xs" ? "h-5 px-1 text-[10px]" : size === "sm" ? "h-6 px-1.5 text-xs" : "h-8 px-2 text-sm",
+            "relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-full font-semibold leading-none transition-[box-shadow,transform] duration-[110ms] [&>svg]:text-[#8a3ffc]",
+            inline
+              ? "border-0 bg-transparent p-0 text-[#8a3ffc]"
+              : cn(
+                  "border border-transparent text-ink [background:linear-gradient(var(--background),var(--background))_padding-box,linear-gradient(120deg,var(--ss-blue-300),#8a3ffc,var(--ss-blue-500))_border-box] hover:shadow-[0_0_0_3px_color-mix(in_srgb,#8a3ffc_15%,transparent)]",
+                  "after:absolute after:inset-0 after:animate-ai-shine after:bg-[linear-gradient(100deg,transparent_30%,rgb(255_255_255/.65)_50%,transparent_70%)] after:content-['']",
+                  size === "xs" || size === "sm" ? "h-5 px-2 text-[11px]" : size === "lg" ? "h-8 px-2.5 text-[13px]" : "h-[26px] px-2.5 text-xs",
+                ),
           )}
         >
+          <Sparkles aria-hidden className={size === "xs" || size === "sm" ? "size-3" : "size-3.5"} />
           AI
         </button>
       )}
     >
       <div className="flex flex-col gap-2">
         <p className="flex items-center gap-1.5 text-xs text-ink-2">
-          <Sparkles className="size-3.5 text-accent" /> {title ?? m.aiExplained}
+          <Sparkles className="size-3.5 text-[#8a3ffc]" /> {title ?? m.aiExplained}
         </p>
         {children}
       </div>
@@ -454,12 +576,37 @@ export function AILabel({ size = "sm", title, label, children }: { size?: "xs" |
   );
 }
 
-export function Empty({ icon, title, body, action, className }: { icon?: ReactNode; title: ReactNode; body?: ReactNode; action?: ReactNode; className?: string }) {
+export function Empty({
+  icon,
+  title,
+  body,
+  action,
+  tone = "default",
+  className,
+}: {
+  icon?: ReactNode;
+  title: ReactNode;
+  body?: ReactNode;
+  action?: ReactNode;
+  /** "error" tints the picture red. */
+  tone?: "default" | "error";
+  className?: string;
+}) {
   return (
-    <div className={cn("flex w-full max-w-sm flex-col items-center gap-3 rounded-box border border-dashed border-line-2 px-6 py-10 text-center", className)}>
-      {icon && <span className="inline-flex size-12 items-center justify-center rounded-full bg-tint text-primary [&>svg]:size-6">{icon}</span>}
-      <p className="text-base font-semibold text-ink">{title}</p>
-      {body && <p className="text-sm text-ink-2">{body}</p>}
+    <div className={cn("mx-auto flex w-full max-w-[380px] flex-col items-center gap-2 p-6 text-center", className)}>
+      {icon && (
+        <span
+          aria-hidden
+          className={cn(
+            "mb-2 grid size-24 animate-float place-items-center rounded-3xl [&>svg]:size-11",
+            tone === "error" ? "bg-danger-bg text-danger" : "bg-ss-blue-50 text-accent dark:bg-info-bg",
+          )}
+        >
+          {icon}
+        </span>
+      )}
+      <h3 className="text-xl font-normal text-heading">{title}</h3>
+      {body && <p className="mb-2.5 text-sm text-ink-2">{body}</p>}
       {action}
     </div>
   );
@@ -470,13 +617,23 @@ export function Empty({ icon, title, body, action, className }: { icon?: ReactNo
 export type TagType = "gray" | "blue" | "green" | "red" | "warm" | "cyan" | "outline";
 
 const tagStyles: Record<TagType, string> = {
-  gray: "bg-layer-selected text-ink",
-  blue: "bg-tint-2 text-info-text",
+  gray: "bg-neutral-bg text-neutral-text",
+  blue: "bg-info-bg text-info-text",
   green: "bg-success-bg text-success-text",
   red: "bg-danger-bg text-danger-text",
   warm: "bg-warning-bg text-warning-text",
-  cyan: "bg-tint text-eyebrow",
-  outline: "bg-transparent text-ink border border-line-strong",
+  cyan: "bg-ss-blue-100 text-ss-blue-800 dark:bg-tint-2 dark:text-info-text",
+  outline: "bg-transparent text-ink border border-line-2",
+};
+
+const tagSolid: Record<TagType, string> = {
+  gray: "bg-neutral-strong text-white",
+  blue: "bg-primary text-white",
+  green: "bg-success-strong text-white",
+  red: "bg-danger-strong text-white",
+  warm: "bg-warning-strong text-white",
+  cyan: "bg-ss-blue-700 text-white",
+  outline: "bg-transparent text-ink border border-line-2",
 };
 
 export interface TagProps {
@@ -487,18 +644,26 @@ export interface TagProps {
   /** Name for the dismiss button when children isn't plain text. */
   dismissLabel?: string;
   size?: "sm" | "md" | "lg";
+  /** Solid badge: white text on the strong colour. */
+  solid?: boolean;
+  /** A small leading status dot. */
+  dot?: boolean;
   /** Makes the tag a toggle button (filter chip). */
   selected?: boolean;
   onSelectedChange?: (selected: boolean) => void;
   className?: string;
 }
 
-export function Tag({ type = "gray", children, onDismiss, dismissLabel, size = "md", selected = false, onSelectedChange, className }: TagProps) {
+export function Tag({ type = "gray", children, onDismiss, dismissLabel, size = "md", solid, dot, selected = false, onSelectedChange, className }: TagProps) {
   const m = useMessages();
   const cls = cn(
-    "inline-flex items-center gap-1 rounded-full font-normal whitespace-nowrap",
-    size === "sm" ? "h-[18px] px-2 text-xs" : size === "md" ? "h-6 px-2 text-xs" : "h-8 px-3 text-sm",
-    onSelectedChange ? (selected ? "bg-inverse text-inverse-ink" : "border border-line-strong text-ink hover:bg-layer-hover") : tagStyles[type],
+    "inline-flex items-center gap-1.5 rounded-full font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-[110ms]",
+    size === "sm" ? "h-5 px-2 text-[11px]" : size === "md" ? "h-6 px-2.5 text-xs" : "h-8 px-3 text-[13px]",
+    onSelectedChange
+      ? cn("border", selected ? "border-primary bg-primary text-white" : "border-line-2 bg-transparent text-ink hover:bg-hover")
+      : solid
+        ? tagSolid[type]
+        : tagStyles[type],
     className,
   );
   if (onSelectedChange)
@@ -508,14 +673,15 @@ export function Tag({ type = "gray", children, onDismiss, dismissLabel, size = "
       </button>
     );
   return (
-    <span className={cn(cls, onDismiss && "pe-0.5")}>
+    <span className={cn(cls, onDismiss && "pe-0.5", onDismiss && "animate-pop")}>
+      {dot && !solid && <span aria-hidden className="size-1.5 rounded-full bg-current" />}
       {children}
       {onDismiss && (
         <button
           type="button"
           aria-label={m.dismiss(dismissLabel ?? (typeof children === "string" ? children : "tag"))}
           onClick={onDismiss}
-          className="inline-flex size-5 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/15"
+          className="-me-1 inline-flex size-[18px] items-center justify-center rounded-full transition-[background-color,transform] duration-[110ms] hover:bg-[color-mix(in_srgb,currentColor_16%,transparent)] active:scale-[.88]"
         >
           <X className="size-3" />
         </button>

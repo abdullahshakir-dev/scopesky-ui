@@ -24,6 +24,12 @@ const tailwind = `@theme inline {
   --color-ink: var(--text);
   --color-ink-2: var(--text-2);
   --color-line: var(--border-subtle);
+  --color-heading: var(--heading);
+  --color-hover: var(--hover);
+  --color-field-border: var(--field-border);
+  --color-field-line: var(--field-line);
+  --shadow-ui-2: var(--shadow-2);
+  --ease-standard: var(--ss-ease-standard);
 }`;
 
 export default function ColorsPage() {

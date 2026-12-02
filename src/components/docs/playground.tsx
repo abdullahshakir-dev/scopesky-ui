@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { ChevronDown, Languages, Maximize2, Minimize2, RotateCcw } from "@scopesky/ui/icons";
+import { ChevronDown, Languages, Maximize2, Minimize2, Moon, RotateCcw, Sun } from "@scopesky/ui/icons";
 import { cn } from "@scopesky/ui/utils";
 import { LocaleProvider, arMessages } from "@scopesky/ui/locale";
 import type { ComponentDoc } from "@/lib/types";
@@ -11,12 +11,33 @@ import { defaultValues, getDemo, hasDemo, type Control, type Values } from "./de
 import { toJSX } from "./to-jsx";
 
 export type UITheme = "white" | "g10" | "g90" | "g100";
-const themes: { id: UITheme; label: string }[] = [
-  { id: "white", label: "White" },
-  { id: "g10", label: "Gray 10" },
-  { id: "g90", label: "Gray 90" },
-  { id: "g100", label: "Gray 100" },
+// Previews offer two themes: Light (White) and Dark (Gray 100).
+const themes: { id: UITheme; label: string; Icon: typeof Sun }[] = [
+  { id: "white", label: "Light", Icon: Sun },
+  { id: "g100", label: "Dark", Icon: Moon },
 ];
+
+/** Light / dark icon toggle for a preview. */
+export function PreviewThemeToggle({ theme, onChange }: { theme: UITheme; onChange: (t: UITheme) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Preview theme" className="flex items-center rounded-box bg-layer p-0.5">
+      {themes.map(({ id, label, Icon }) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={theme === id}
+          aria-label={`${label} theme`}
+          title={`${label} theme`}
+          onClick={() => onChange(id)}
+          className={cn("flex size-7 items-center justify-center rounded-lg transition-colors", theme === id ? "bg-bg text-ink shadow-sm" : "text-ink-2 hover:text-ink")}
+        >
+          <Icon className="size-3.5" />
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Renders a demo inside a scoped preview theme and text direction. */
 export function PreviewCanvas({
@@ -43,7 +64,7 @@ export function PreviewCanvas({
       dir={rtl ? "rtl" : "ltr"}
       lang={rtl ? "ar" : "en"}
       className={cn(
-        "relative flex w-full bg-bg text-ink transition-colors",
+        "relative flex w-full bg-layer text-ink transition-colors",
         demo.layout === "start" ? "items-start justify-center" : demo.layout === "stretch" ? "items-center justify-stretch" : "items-center justify-center",
         compact ? "p-4" : "p-6 sm:p-10",
         className,
@@ -141,26 +162,7 @@ ${src.importLine}
       <section aria-label="Preview" className="overflow-hidden rounded-box border border-line bg-bg">
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
           <span className="me-auto text-sm font-semibold text-ink">Preview</span>
-          <div role="radiogroup" aria-label="Preview theme" className="flex items-center rounded-box bg-layer p-0.5">
-            {themes.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="radio"
-                aria-checked={theme === t.id}
-                onClick={() => setTheme(t.id)}
-                title={`${t.label} theme`}
-                className={cn("flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs transition-colors", theme === t.id ? "bg-bg font-medium text-ink shadow-sm" : "text-ink-2 hover:text-ink")}
-              >
-                <span
-                  aria-hidden
-                  className="size-3 rounded-full border border-black/15"
-                  style={{ background: t.id === "white" ? "#fff" : t.id === "g10" ? "#f4f7fa" : t.id === "g90" ? "#1e2125" : "#111" }}
-                />
-                <span className="hidden sm:inline">{t.label}</span>
-              </button>
-            ))}
-          </div>
+          <PreviewThemeToggle theme={theme} onChange={setTheme} />
           <button
             type="button"
             aria-pressed={rtl}

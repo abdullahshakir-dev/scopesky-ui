@@ -2,7 +2,7 @@
  "Icon": [
   {
    "name": "name",
-   "type": "'filter' | 'x' | 'alert-triangle' | 'archive' | 'arrow-down' | 'arrow-left' | 'arrow-right' | 'arrow-up-down' | 'arrow-up' | 'bell' | 'bold' | 'book-open' | 'box' | 'boxes' | 'calendar-days' | 'calendar' | 'check-circle-2' | 'check' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'chevron-up' | 'circle-alert' | 'circle-dashed' | 'circle-x' | 'clipboard-list' | 'clock' | 'code' | 'copy' | 'corner-down-left' | 'credit-card' | 'database' | 'download' | 'external-link' | 'eye-off' | 'eye' | 'file-check' | 'file-search' | 'file-text' | 'file' | 'folder-open' | 'folder-plus' | 'folder' | 'globe' | 'grid-3x3' | 'grip-vertical' | 'history' | 'house' | 'image' | 'inbox' | 'info' | 'italic' | 'languages' | 'layers' | 'layout-grid' | 'layout-template' | 'lightbulb' | 'link' | 'list' | 'loader-2' | 'lock' | 'log-out' | 'mail' | 'maximize-2' | 'menu' | 'minimize-2' | 'minus' | 'moon' | 'more-horizontal' | 'more-vertical' | 'palette' | 'panel-left' | 'paperclip' | 'plus' | 'rotate-ccw' | 'search-x' | 'search' | 'settings' | 'share-2' | 'shield-check' | 'smile' | 'sparkles' | 'square-pen' | 'star' | 'sun' | 'tag' | 'thumbs-up' | 'trash-2' | 'underline' | 'upload' | 'user-circle' | 'user-plus' | 'user' | 'users' | 'wifi'",
+   "type": "'filter' | 'x' | 'alert-triangle' | 'align-center' | 'align-left' | 'align-right' | 'archive' | 'arrow-down' | 'arrow-left' | 'arrow-right' | 'arrow-up-down' | 'arrow-up' | 'bell' | 'bold' | 'book-open' | 'box' | 'boxes' | 'calendar-days' | 'calendar' | 'chart-column' | 'check-circle-2' | 'check' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'chevron-up' | 'circle-alert' | 'circle-dashed' | 'circle-x' | 'circle' | 'clipboard-list' | 'clock' | 'code' | 'copy' | 'corner-down-left' | 'credit-card' | 'database' | 'download' | 'external-link' | 'eye-off' | 'eye' | 'file-check' | 'file-search' | 'file-text' | 'file' | 'folder-open' | 'folder-plus' | 'folder' | 'globe' | 'grid-3x3' | 'grip-vertical' | 'history' | 'house' | 'image' | 'inbox' | 'info' | 'italic' | 'languages' | 'layers' | 'layout-grid' | 'layout-template' | 'lightbulb' | 'link' | 'list' | 'loader-2' | 'lock' | 'log-out' | 'mail' | 'maximize-2' | 'menu' | 'minimize-2' | 'minus' | 'moon' | 'more-horizontal' | 'more-vertical' | 'palette' | 'panel-left' | 'paperclip' | 'phone' | 'pin' | 'play' | 'plus' | 'rotate-ccw' | 'search-x' | 'search' | 'send' | 'settings' | 'share-2' | 'shield-check' | 'smile' | 'sparkles' | 'square-pen' | 'star' | 'sun' | 'tag' | 'thumbs-down' | 'thumbs-up' | 'trash-2' | 'underline' | 'upload' | 'user-circle' | 'user-plus' | 'user' | 'users' | 'wifi'",
    "default": "",
    "required": true,
    "description": ""
@@ -64,6 +64,13 @@
    "name": "onValueChange",
    "type": "((value: string) => void)",
    "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'md' | 'lg'",
+   "default": "\"md\"",
    "required": false,
    "description": ""
   },
@@ -140,6 +147,13 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "badge",
+   "type": "number",
+   "default": "",
+   "required": false,
+   "description": "Count shown in a red badge on the corner (icon buttons). Hidden at 0."
   }
  ],
  "ToggleButton": [
@@ -190,6 +204,263 @@
   {
    "name": "icon",
    "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "Bubble": [
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "from",
+   "type": "'me' | 'them'",
+   "default": "\"them\"",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "meta",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Small line under the text, usually the time."
+  },
+  {
+   "name": "status",
+   "type": "'sending' | 'sent' | 'read'",
+   "default": "",
+   "required": false,
+   "description": "Delivery state for your own messages: one clock, one tick, or two blue ticks."
+  },
+  {
+   "name": "reaction",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A reaction chip on the corner, such as \"👍\"."
+  },
+  {
+   "name": "tone",
+   "type": "'default' | 'error'",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "Typing": [
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "Marker": [
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "variant",
+   "type": "'divider' | 'unread' | 'event' | 'status' | 'system'",
+   "default": "\"divider\"",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "icon",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "Message": [
+  {
+   "name": "name",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "time",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "ai",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Written by the assistant: gradient icon, an \"AI\" tag and helpful / not helpful buttons."
+  },
+  {
+   "name": "icon",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Icon in the 32px tile. Defaults to a person, or sparkles for AI."
+  },
+  {
+   "name": "collapsible",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Long text starts cut to two lines with a \"Show more\" button."
+  },
+  {
+   "name": "text",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Text the copy button copies. Defaults to children when they are plain text."
+  },
+  {
+   "name": "feedback",
+   "type": "boolean | null",
+   "default": "",
+   "required": false,
+   "description": "AI only: was it helpful? true = up, false = down, null = no answer."
+  },
+  {
+   "name": "defaultFeedback",
+   "type": "boolean | null",
+   "default": "null",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onFeedbackChange",
+   "type": "((feedback: boolean | null) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Extra buttons in the footer, such as \"Use this reply\"."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "MessageScroller": [
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "height",
+   "type": "number",
+   "default": "280",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "Trace": [
+  {
+   "name": "steps",
+   "type": "readonly TraceStep[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "summary",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "The header text. Defaults to \"Checked 2 of 4 steps\"."
+  },
+  {
+   "name": "icon",
+   "type": "ReactNode",
+   "default": "<Sparkles className=\"text-[#8a3ffc]\" />",
+   "required": false,
+   "description": "Shown before the summary. Pass null for none."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onOpenChange",
+   "type": "((open: boolean) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
    "default": "",
    "required": false,
    "description": ""
@@ -258,6 +529,13 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Adds a red asterisk after the label."
   },
   {
    "name": "className",
@@ -387,6 +665,34 @@
   {
    "name": "onValueChange",
    "type": "((value: string) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'md' | 'lg'",
+   "default": "\"md\"",
+   "required": false,
+   "description": "28 / 34 / 42px tall."
+  },
+  {
+   "name": "fill",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Stretch the options to fill the width."
+  },
+  {
+   "name": "icons",
+   "type": "Record<string, ReactNode>",
+   "default": "",
+   "required": false,
+   "description": "Icon per option value. With iconOnly the label becomes the tooltip / accessible name."
+  },
+  {
+   "name": "iconOnly",
+   "type": "boolean",
    "default": "",
    "required": false,
    "description": ""
@@ -529,6 +835,13 @@
    "description": ""
   },
   {
+   "name": "footer",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Buttons at the foot of the card, such as Cancel and Upload."
+  },
+  {
    "name": "className",
    "type": "string",
    "default": "",
@@ -555,6 +868,29 @@
    "name": "helper",
    "type": "ReactNode",
    "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "FluidForm": [
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "columns",
+   "type": "2 | 1",
+   "default": "2",
    "required": false,
    "description": ""
   },
@@ -652,9 +988,23 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "showCount",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "With maxLength: shows a \"12/60\" counter beside the label."
   }
  ],
  "PasswordInput": [
+  {
+   "name": "showStrength",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "For new passwords: shows the rules being met and a four-step strength meter."
+  },
   {
    "name": "size",
    "type": "'sm' | 'md' | 'lg'",
@@ -703,6 +1053,13 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "showCount",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "With maxLength: shows a \"12/60\" counter beside the label."
   }
  ],
  "TextArea": [
@@ -1276,6 +1633,13 @@
    "description": ""
   },
   {
+   "name": "layout",
+   "type": "'inline' | 'stacked' | 'chip'",
+   "default": "\"stacked\"",
+   "required": false,
+   "description": "stacked: label above. inline: label beside the switch. chip: inline inside a pill-shaped cell."
+  },
+  {
    "name": "checked",
    "type": "boolean",
    "default": "",
@@ -1674,6 +2038,13 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "wide",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Inside a two-column FluidForm: spans both columns."
   }
  ],
  "InputOTP": [
@@ -1748,6 +2119,20 @@
    "description": ""
   },
   {
+   "name": "masked",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows the digits as dots."
+  },
+  {
+   "name": "footer",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Extra content under the boxes, such as a resend link."
+  },
+  {
    "name": "className",
    "type": "string",
    "default": "",
@@ -1765,7 +2150,7 @@
   },
   {
    "name": "kind",
-   "type": "'info' | 'success' | 'warning' | 'error'",
+   "type": "'info' | 'error' | 'success' | 'warning'",
    "default": "\"info\"",
    "required": false,
    "description": ""
@@ -1986,10 +2371,17 @@
   },
   {
    "name": "size",
-   "type": "'big' | 'small'",
-   "default": "\"big\"",
+   "type": "'sm' | 'md' | 'lg' | 'big' | 'small'",
+   "default": "\"md\"",
    "required": false,
-   "description": ""
+   "description": "Bar height: 4 / 8 / 12px. \"big\" and \"small\" are kept as aliases of md and sm."
+  },
+  {
+   "name": "showValue",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Shows the percentage beside the label."
   },
   {
    "name": "className",
@@ -2002,7 +2394,7 @@
  "ProgressIndicator": [
   {
    "name": "steps",
-   "type": "readonly { label: ReactNode; note?: ReactNode; invalid?: boolean; }[]",
+   "type": "readonly { label: ReactNode; note?: ReactNode; invalid?: boolean; disabled?: boolean; }[]",
    "default": "",
    "required": true,
    "description": ""
@@ -2012,7 +2404,7 @@
    "type": "number",
    "default": "",
    "required": true,
-   "description": ""
+   "description": "Index of the current step. steps.length means every step is done."
   },
   {
    "name": "vertical",
@@ -2020,6 +2412,20 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'lg'",
+   "default": "\"sm\"",
+   "required": false,
+   "description": "24px or 32px circles."
+  },
+  {
+   "name": "onStepClick",
+   "type": "((index: number) => void)",
+   "default": "",
+   "required": false,
+   "description": "Lets people jump back to a finished step."
   },
   {
    "name": "className",
@@ -2032,8 +2438,15 @@
  "Loading": [
   {
    "name": "size",
-   "type": "'small' | 'large'",
+   "type": "'sm' | 'md' | 'lg' | 'small' | 'large'",
    "default": "\"large\"",
+   "required": false,
+   "description": "spinner: large 80px / small 16px. luma: sm 40 / md 65 / lg 96px (\"large\" = md, \"small\" = sm)."
+  },
+  {
+   "name": "variant",
+   "type": "'spinner' | 'luma' | 'dots'",
+   "default": "\"spinner\"",
    "required": false,
    "description": ""
   },
@@ -2043,6 +2456,13 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "showLabel",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows the label under the loader instead of only to screen readers."
   },
   {
    "name": "className",
@@ -2221,10 +2641,17 @@
   },
   {
    "name": "size",
-   "type": "'sm' | 'md' | 'xs'",
-   "default": "\"sm\"",
+   "type": "'sm' | 'md' | 'lg' | 'xs'",
+   "default": "\"md\"",
    "required": false,
-   "description": ""
+   "description": "20 / 26 / 32px tall. \"xs\" is kept as an alias of sm."
+  },
+  {
+   "name": "inline",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Plain violet text instead of the gradient pill."
   },
   {
    "name": "title",
@@ -2271,6 +2698,13 @@
    "description": ""
   },
   {
+   "name": "tone",
+   "type": "'default' | 'error'",
+   "default": "\"default\"",
+   "required": false,
+   "description": "\"error\" tints the picture red."
+  },
+  {
    "name": "className",
    "type": "string",
    "default": "",
@@ -2315,6 +2749,20 @@
    "description": ""
   },
   {
+   "name": "solid",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Solid badge: white text on the strong colour."
+  },
+  {
+   "name": "dot",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "A small leading status dot."
+  },
+  {
    "name": "selected",
    "type": "boolean",
    "default": "false",
@@ -2342,6 +2790,13 @@
    "type": "ReactNode",
    "default": "",
    "required": true,
+   "description": ""
+  },
+  {
+   "name": "pressed",
+   "type": "boolean",
+   "default": "",
+   "required": false,
    "description": ""
   },
   {
@@ -2522,11 +2977,25 @@
    "description": ""
   },
   {
+   "name": "pageSize",
+   "type": "number",
+   "default": "",
+   "required": false,
+   "description": "Splits the rows into pages of this size, with a footer to move between them."
+  },
+  {
+   "name": "itemNoun",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Words for the footer count, e.g. \"letters\" in \"Showing 1–5 of 42 letters\"."
+  },
+  {
    "name": "size",
-   "type": "'sm' | 'md' | 'lg'",
+   "type": "'sm' | 'md' | 'lg' | 'xl'",
    "default": "\"lg\"",
    "required": false,
-   "description": ""
+   "description": "Row height: 40 / 48 / 62 / 72px. Defaults to \"lg\"."
   },
   {
    "name": "zebra",
@@ -2659,6 +3128,27 @@
    "description": ""
   },
   {
+   "name": "icon",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Icon shown before every row that has none of its own."
+  },
+  {
+   "name": "searchable",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Adds a search button to the header that filters the rows."
+  },
+  {
+   "name": "disclosed",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "No border or background: the list sits straight on the page."
+  },
+  {
    "name": "className",
    "type": "string",
    "default": "",
@@ -2770,6 +3260,13 @@
    "description": ""
   },
   {
+   "name": "icon",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A large icon above the title."
+  },
+  {
    "name": "variant",
    "type": "'expandable' | 'base' | 'clickable' | 'selectable'",
    "default": "\"base\"",
@@ -2817,6 +3314,13 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "radio",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "selectable: behave as one radio in a group (role=\"radio\") instead of a toggle."
   },
   {
    "name": "open",
@@ -2942,6 +3446,13 @@
    "description": ""
   },
   {
+   "name": "wrap",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
    "name": "className",
    "type": "string",
    "default": "",
@@ -2967,16 +3478,16 @@
   {
    "name": "kind",
    "type": "'file' | 'image'",
-   "default": "\"file\"",
+   "default": "",
    "required": false,
-   "description": ""
+   "description": "Overrides the badge picked from the file extension."
   },
   {
    "name": "progress",
    "type": "number",
    "default": "",
    "required": false,
-   "description": "0–100. Shows a progress bar until it reaches 100."
+   "description": "0–100. Shows a progress ring until it reaches 100."
   },
   {
    "name": "onRemove",
@@ -2984,6 +3495,20 @@
    "default": "",
    "required": false,
    "description": "Shows a remove button."
+  },
+  {
+   "name": "onDownload",
+   "type": "(() => void)",
+   "default": "",
+   "required": false,
+   "description": "Shows a download button."
+  },
+  {
+   "name": "layout",
+   "type": "'chip' | 'card'",
+   "default": "\"card\"",
+   "required": false,
+   "description": "card: badge, name and size. chip: a small pill."
   },
   {
    "name": "className",
@@ -3002,6 +3527,13 @@
    "description": ""
   },
   {
+   "name": "initials",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Defaults to the first letters of the first two words."
+  },
+  {
    "name": "size",
    "type": "'sm' | 'md' | 'lg'",
    "default": "\"md\"",
@@ -3010,8 +3542,15 @@
   },
   {
    "name": "status",
-   "type": "'online' | 'away' | 'offline'",
+   "type": "'online' | 'away' | 'busy' | 'offline'",
    "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "shape",
+   "type": "'circle' | 'square'",
+   "default": "\"circle\"",
    "required": false,
    "description": ""
   },
@@ -3046,6 +3585,13 @@
    "description": ""
   },
   {
+   "name": "size",
+   "type": "'sm' | 'md' | 'lg'",
+   "default": "\"md\"",
+   "required": false,
+   "description": ""
+  },
+  {
    "name": "className",
    "type": "string",
    "default": "",
@@ -3069,6 +3615,13 @@
    "description": ""
   },
   {
+   "name": "icon",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "An icon in a tinted 40px tile, used instead of `media`."
+  },
+  {
    "name": "description",
    "type": "ReactNode",
    "default": "",
@@ -3084,10 +3637,31 @@
   },
   {
    "name": "variant",
-   "type": "'outline' | 'default' | 'muted'",
-   "default": "\"outline\"",
+   "type": "'default' | 'outline' | 'muted'",
+   "default": "\"default\"",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'md'",
+   "default": "\"md\"",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Makes the whole row a link, with a trailing arrow."
+  },
+  {
+   "name": "onClick",
+   "type": "(() => void)",
+   "default": "",
+   "required": false,
+   "description": "Makes the whole row a button, with a trailing arrow."
   },
   {
    "name": "className",
@@ -3100,7 +3674,7 @@
  "Carousel": [
   {
    "name": "slides",
-   "type": "readonly { title: ReactNode; body?: ReactNode; }[]",
+   "type": "readonly { title: ReactNode; body?: ReactNode; background?: string; }[]",
    "default": "",
    "required": true,
    "description": ""
@@ -3132,6 +3706,13 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "perView",
+   "type": "number",
+   "default": "1",
+   "required": false,
+   "description": "Slides visible at once."
   },
   {
    "name": "className",
@@ -3192,189 +3773,111 @@
    "description": ""
   }
  ],
- "Bubble": [
+ "FilterBar": [
   {
-   "name": "children",
-   "type": "ReactNode",
+   "name": "filters",
+   "type": "readonly FilterBarFilter[]",
    "default": "",
    "required": true,
    "description": ""
   },
   {
-   "name": "from",
-   "type": "'me' | 'them'",
-   "default": "\"them\"",
-   "required": false,
-   "description": ""
-  },
-  {
-   "name": "tone",
-   "type": "'error' | 'default'",
+   "name": "values",
+   "type": "FilterBarValues",
    "default": "",
    "required": false,
    "description": ""
   },
   {
-   "name": "className",
+   "name": "defaultValues",
+   "type": "FilterBarValues",
+   "default": "EMPTY",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onValuesChange",
+   "type": "((values: FilterBarValues) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "query",
    "type": "string",
    "default": "",
    "required": false,
    "description": ""
-  }
- ],
- "Marker": [
-  {
-   "name": "children",
-   "type": "ReactNode",
-   "default": "",
-   "required": true,
-   "description": ""
   },
   {
-   "name": "variant",
-   "type": "'divider' | 'status' | 'system'",
-   "default": "\"divider\"",
+   "name": "defaultQuery",
+   "type": "string",
+   "default": "\"\"",
    "required": false,
    "description": ""
   },
   {
-   "name": "className",
+   "name": "onQueryChange",
+   "type": "((query: string) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "placeholder",
    "type": "string",
    "default": "",
    "required": false,
    "description": ""
-  }
- ],
- "Message": [
-  {
-   "name": "name",
-   "type": "string",
-   "default": "",
-   "required": true,
-   "description": ""
   },
   {
-   "name": "time",
-   "type": "ReactNode",
-   "default": "",
-   "required": true,
-   "description": ""
-  },
-  {
-   "name": "children",
-   "type": "ReactNode",
-   "default": "",
-   "required": true,
-   "description": ""
-  },
-  {
-   "name": "from",
-   "type": "'me' | 'them'",
-   "default": "\"them\"",
-   "required": false,
-   "description": ""
-  },
-  {
-   "name": "text",
-   "type": "string",
+   "name": "onSearch",
+   "type": "((query: string, values: FilterBarValues) => void)",
    "default": "",
    "required": false,
-   "description": "Text the copy button copies. Defaults to children when they are plain text; without either, there is no copy button."
+   "description": "The Search button, or Enter in the search box."
   },
   {
-   "name": "footer",
+   "name": "more",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Extra fields shown in a panel under the bar when \"Filters\" is pressed."
+  },
+  {
+   "name": "moreCount",
+   "type": "number",
+   "default": "0",
+   "required": false,
+   "description": "Number of extra filters set inside `more`, shown on the Filters button."
+  },
+  {
+   "name": "onReset",
+   "type": "(() => void)",
+   "default": "",
+   "required": false,
+   "description": "Called by Reset and \"Clear all\", after the bar's own filters are cleared. Clear your `more` fields here."
+  },
+  {
+   "name": "extraApplied",
+   "type": "readonly { id: string; label: ReactNode; icon?: ReactNode; onRemove: () => void; }[]",
+   "default": "[]",
+   "required": false,
+   "description": "Extra chips for filters set inside `more`, shown in the applied band."
+  },
+  {
+   "name": "resultText",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Shown at the end of the applied band, e.g. \"12 letters\"."
+  },
+  {
+   "name": "slashShortcut",
    "type": "boolean",
    "default": "true",
    "required": false,
-   "description": "Shows the copy / helpful buttons under messages from others."
-  },
-  {
-   "name": "helpful",
-   "type": "boolean",
-   "default": "",
-   "required": false,
-   "description": ""
-  },
-  {
-   "name": "defaultHelpful",
-   "type": "boolean",
-   "default": "false",
-   "required": false,
-   "description": ""
-  },
-  {
-   "name": "onHelpfulChange",
-   "type": "((helpful: boolean) => void)",
-   "default": "",
-   "required": false,
-   "description": ""
-  },
-  {
-   "name": "className",
-   "type": "string",
-   "default": "",
-   "required": false,
-   "description": ""
-  }
- ],
- "MessageScroller": [
-  {
-   "name": "children",
-   "type": "ReactNode",
-   "default": "",
-   "required": true,
-   "description": ""
-  },
-  {
-   "name": "label",
-   "type": "string",
-   "default": "",
-   "required": false,
-   "description": ""
-  },
-  {
-   "name": "className",
-   "type": "string",
-   "default": "",
-   "required": false,
-   "description": ""
-  }
- ],
- "Trace": [
-  {
-   "name": "steps",
-   "type": "readonly TraceStep[]",
-   "default": "",
-   "required": true,
-   "description": ""
-  },
-  {
-   "name": "summary",
-   "type": "ReactNode",
-   "default": "",
-   "required": false,
-   "description": "The header text. Defaults to \"Checked 2 of 4 steps\"."
-  },
-  {
-   "name": "open",
-   "type": "boolean",
-   "default": "",
-   "required": false,
-   "description": ""
-  },
-  {
-   "name": "defaultOpen",
-   "type": "boolean",
-   "default": "true",
-   "required": false,
-   "description": ""
-  },
-  {
-   "name": "onOpenChange",
-   "type": "((open: boolean) => void)",
-   "default": "",
-   "required": false,
-   "description": ""
+   "description": "Pressing \"/\" anywhere on the page focuses the search box. Defaults to true."
   },
   {
    "name": "className",
@@ -3447,6 +3950,20 @@
    "name": "noTrailingSlash",
    "type": "boolean",
    "default": "true",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "maxItems",
+   "type": "number",
+   "default": "",
+   "required": false,
+   "description": "When there are more items than this, the middle ones fold into a \"…\" button that expands them."
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'md'",
+   "default": "\"md\"",
    "required": false,
    "description": ""
   },
@@ -3558,6 +4075,13 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "variant",
+   "type": "'dots' | 'numbers'",
+   "default": "\"numbers\"",
+   "required": false,
+   "description": "\"dots\" suits carousels and onboarding with a few pages."
   },
   {
    "name": "label",
@@ -3904,7 +4428,7 @@
    "type": "boolean",
    "default": "",
    "required": false,
-   "description": ""
+   "description": "false collapses the side menu to an icon rail."
   },
   {
    "name": "defaultNavOpen",
@@ -3919,6 +4443,13 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "hideHeader",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Hide the top bar."
   },
   {
    "name": "children",
@@ -4000,6 +4531,48 @@
    "description": "\"danger\" (default) for destructive actions."
   },
   {
+   "name": "size",
+   "type": "'sm' | 'default'",
+   "default": "\"default\"",
+   "required": false,
+   "description": "default: 512px, text beside the icon. sm: 320px, centred, two equal buttons."
+  },
+  {
+   "name": "media",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "The icon tile. Pass false to hide it. Defaults to a warning or info icon."
+  },
+  {
+   "name": "closeButton",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows a close (×) button in the corner."
+  },
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Extra content under the text, such as a \"type the name to confirm\" field."
+  },
+  {
+   "name": "actionDisabled",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Disables the action button, e.g. until the confirmation text matches."
+  },
+  {
+   "name": "inline",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Renders the card in place, without the overlay: for previews and docs."
+  },
+  {
    "name": "className",
    "type": "string",
    "default": "",
@@ -4044,11 +4617,25 @@
    "description": ""
   },
   {
+   "name": "eyebrow",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A small line above the title."
+  },
+  {
    "name": "footer",
    "type": "ReactNode",
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'md' | 'lg'",
+   "default": "",
+   "required": false,
+   "description": "Card width: 380 / 480 / 640px."
   },
   {
    "name": "className",
@@ -4059,8 +4646,8 @@
   },
   {
    "name": "side",
-   "type": "'right' | 'left'",
-   "default": "\"right\"",
+   "type": "'center' | 'right' | 'left'",
+   "default": "\"center\"",
    "required": false,
    "description": ""
   }
@@ -4102,11 +4689,25 @@
    "description": ""
   },
   {
+   "name": "eyebrow",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A small line above the title."
+  },
+  {
    "name": "footer",
    "type": "ReactNode",
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'md' | 'lg'",
+   "default": "\"sm\"",
+   "required": false,
+   "description": "Card width: 380 / 480 / 640px."
   },
   {
    "name": "className",
@@ -4234,6 +4835,13 @@
    "description": ""
   },
   {
+   "name": "trigger",
+   "type": "'icon' | 'text'",
+   "default": "\"text\"",
+   "required": false,
+   "description": "text: a \"Show\" button under the title. icon: a chevron button beside it."
+  },
+  {
    "name": "className",
    "type": "string",
    "default": "",
@@ -4261,7 +4869,7 @@
    "type": "number",
    "default": "",
    "required": false,
-   "description": "Width of the start panel, in percent."
+   "description": "Size of the first panel, in percent."
   },
   {
    "name": "defaultSize",
@@ -4280,16 +4888,23 @@
   {
    "name": "min",
    "type": "number",
-   "default": "20",
+   "default": "15",
    "required": false,
    "description": ""
   },
   {
    "name": "max",
    "type": "number",
-   "default": "80",
+   "default": "85",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "direction",
+   "type": "'vertical' | 'horizontal'",
+   "default": "\"horizontal\"",
+   "required": false,
+   "description": "horizontal: side by side. vertical: stacked."
   },
   {
    "name": "label",
@@ -4327,6 +4942,20 @@
    "default": "",
    "required": false,
    "description": ""
+  },
+  {
+   "name": "maxHeight",
+   "type": "string | number",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "fades",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": ""
   }
  ],
  "Separator": [
@@ -4341,6 +4970,13 @@
    "name": "decorative",
    "type": "boolean",
    "default": "true",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "label",
+   "type": "ReactNode",
+   "default": "",
    "required": false,
    "description": ""
   },

@@ -24,7 +24,7 @@ const map: Record<string, [name: string, file: string]> = {
   slider: ["Slider", "fields"],
   "file-uploader": ["FileUploader", "fields"],
   "form-group": ["FormGroup", "fields"],
-  "fluid-form": ["FluidInput", "fields"],
+  "fluid-form": ["FluidForm", "fields"],
   "input-group": ["InputGroup", "fields"],
   "input-otp": ["InputOTP", "fields"],
   dropdown: ["Dropdown", "fields"],
@@ -55,6 +55,7 @@ const map: Record<string, [name: string, file: string]> = {
   menubar: ["Menubar", "navigation"],
   "navigation-menu": ["NavigationMenu", "navigation"],
   "data-table": ["DataTable", "data"],
+  "filter-bar": ["FilterBar", "filter-bar"],
   "structured-list": ["StructuredList", "data"],
   "contained-list": ["ContainedList", "data"],
   list: ["List", "data"],
@@ -88,7 +89,17 @@ export const componentName = (slug: string) => map[slug]?.[0];
 
 export function sourceOf(slug: string) {
   const hit = map[slug];
-  if (!hit) return { file: "src/components/docs/demos.tsx", module: null, importLine: "// Demo built from smaller parts; see src/components/docs/demos.tsx" };
+  if (!hit)
+    return {
+      file: "src/components/docs/demos.tsx",
+      module: null,
+      importLine:
+        "// Demo built from smaller parts; see src/components/docs/demos.tsx",
+    };
   const [name, file] = hit;
-  return { file: `packages/ui/src/${file}.tsx`, module: `@scopesky/ui/${file}`, importLine: `import { ${name} } from "@scopesky/ui/${file}";` };
+  return {
+    file: `packages/ui/src/${file}.tsx`,
+    module: `@scopesky/ui/${file}`,
+    importLine: `import { ${name} } from "@scopesky/ui/${file}";`,
+  };
 }

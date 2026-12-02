@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useEffect, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, isValidElement, useEffect, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Check, Copy } from "./icons.js";
 import { cn, copyText, normalizeOptions, type SelectOption } from "./utils.js";
 import { useControllableState } from "./hooks.js";
@@ -17,15 +17,15 @@ export type ButtonKind =
 export type ButtonSize = "sm" | "md" | "lg" | "xl";
 
 const kinds: Record<ButtonKind, string> = {
-  primary: "bg-primary text-on-color hover:bg-primary-hover active:bg-primary-active",
-  secondary: "bg-[#475569] text-white hover:bg-[#334155] active:bg-[#1e293b] dark:bg-[#64748b] dark:hover:bg-[#475569]",
+  primary: "border-transparent bg-primary text-on-color hover:bg-primary-hover active:bg-primary-active",
+  secondary: "border-transparent bg-secondary text-white hover:bg-secondary-hover active:bg-secondary-active",
   tertiary:
-    "border border-primary text-link bg-bg hover:bg-tint active:bg-tint-2",
-  ghost: "text-link bg-transparent hover:bg-tint active:bg-tint-2",
-  danger: "bg-danger-strong text-white hover:bg-[#a2191f] active:bg-[#750e13]",
+    "border-tertiary-border text-tertiary-text bg-transparent hover:border-primary hover:bg-primary hover:text-white active:border-primary-hover active:bg-primary-hover active:text-white dark:hover:border-ss-blue-300 dark:hover:bg-ss-blue-300 dark:hover:text-[#04202e]",
+  ghost: "border-transparent text-link bg-transparent hover:bg-hover active:bg-press",
+  danger: "border-transparent bg-danger-strong text-white hover:bg-[#991b1b] active:bg-[#7f1d1d]",
   "danger--tertiary":
-    "border border-danger text-danger bg-transparent hover:bg-danger-strong hover:text-white hover:border-danger-strong",
-  "danger--ghost": "text-danger bg-transparent hover:bg-danger-strong hover:text-white",
+    "border-danger text-danger bg-transparent hover:border-danger-strong hover:bg-danger-strong hover:text-white active:bg-[#7f1d1d]",
+  "danger--ghost": "border-transparent text-danger bg-transparent hover:bg-danger-bg active:bg-danger-bg",
 };
 
 const sizes: Record<ButtonSize, string> = {
@@ -41,10 +41,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode;
   iconOnly?: boolean;
   full?: boolean;
+  /** Count shown in a red badge on the corner (icon buttons). Hidden at 0. */
+  badge?: number;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { kind = "primary", size = "lg", icon, iconOnly, full, className, children, ...rest },
+  { kind = "primary", size = "lg", icon, iconOnly, full, badge, className, children, ...rest },
   ref,
 ) {
   return (
@@ -52,24 +54,34 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type="button"
       className={cn(
-        "relative inline-flex shrink-0 select-none items-center justify-between whitespace-nowrap rounded-box font-medium text-start transition-colors duration-100",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-        "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-layer-selected disabled:text-placeholder disabled:opacity-100",
+        "relative isolate inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-box border font-normal leading-none",
+        "transition-[background-color,border-color,color,box-shadow,transform] duration-[110ms] ease-standard active:scale-[.97] active:duration-[70ms]",
+        "focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--focus)]",
+        "disabled:pointer-events-none disabled:border-transparent disabled:bg-layer-hover disabled:text-ink-3 disabled:opacity-100",
         kinds[kind],
         sizes[size],
-        iconOnly ? (size === "sm" ? "w-8 justify-center" : size === "md" ? "w-10 justify-center" : "w-12 justify-center") : icon ? "gap-4 px-4" : "justify-center px-6",
+        iconOnly ? (size === "sm" ? "w-8" : size === "md" ? "w-10" : size === "lg" ? "w-12" : "w-16") : cn("gap-2.5", size === "sm" ? "px-3" : size === "xl" ? "px-5" : size === "lg" ? "px-[18px]" : "px-4"),
         full && "w-full",
         className,
       )}
-      aria-label={iconOnly && typeof children === "string" ? children : rest["aria-label"]}
+      aria-label={iconOnly && typeof children === "string" ? (badge ? `${children} (${badge})` : children) : rest["aria-label"]}
       title={iconOnly && typeof children === "string" ? children : rest.title}
       {...rest}
     >
       {iconOnly ? icon : (
         <>
-          <span>{children}</span>
+          {/* A single element child (an icon + text group, say) is centered; text keeps inline flow so its spaces survive. */}
+          <span className={isValidElement(children) ? "inline-flex items-center" : undefined}>{children}</span>
           {icon && <span className="inline-flex size-4 items-center justify-center [&>svg]:size-4">{icon}</span>}
         </>
+      )}
+      {!!badge && badge > 0 && (
+        <span
+          aria-hidden
+          className="absolute -end-1.5 -top-1.5 box-content grid h-4 min-w-4 place-items-center rounded-[10px] border-2 border-layer bg-danger-strong px-[3px] text-[10.5px] font-semibold leading-none tabular-nums text-white animate-[pop_240ms_var(--ss-ease-spring)]"
+        >
+          {badge > 99 ? "99+" : badge}
+        </span>
       )}
     </button>
   );
@@ -81,14 +93,16 @@ export interface ButtonGroupProps {
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   label: string;
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
-export function ButtonGroup({ options, value, defaultValue, onValueChange, label, className }: ButtonGroupProps) {
+/** A row of joined buttons where one is selected: the selected one is primary, the rest tertiary. */
+export function ButtonGroup({ options, value, defaultValue, onValueChange, label, size = "md", className }: ButtonGroupProps) {
   const opts = normalizeOptions(options);
   const [v, setV] = useControllableState(value, defaultValue ?? opts[0]?.value ?? "", onValueChange);
   return (
-    <div role="group" aria-label={label} className={cn("inline-flex overflow-hidden rounded-box border border-line-2", className)}>
+    <div role="group" aria-label={label} className={cn("inline-flex overflow-hidden rounded-box border border-tertiary-border", className)}>
       {opts.map((o, i) => (
         <button
           key={o.value}
@@ -97,9 +111,10 @@ export function ButtonGroup({ options, value, defaultValue, onValueChange, label
           disabled={o.disabled}
           onClick={() => setV(o.value)}
           className={cn(
-            "h-9 px-4 text-sm transition-colors focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-placeholder",
-            i > 0 && "border-s border-line-2",
-            v === o.value ? "bg-inverse text-inverse-ink" : "bg-bg text-ink hover:bg-layer-hover",
+            "px-4 text-sm transition-[background-color,color] duration-[110ms] ease-standard focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-placeholder",
+            size === "sm" ? "h-8 text-[13px]" : size === "lg" ? "h-12" : "h-10",
+            i > 0 && "border-s border-tertiary-border",
+            v === o.value ? "bg-primary text-white" : "bg-transparent text-tertiary-text hover:bg-hover",
           )}
         >
           {o.label}
@@ -132,8 +147,8 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
       title={label}
       onClick={() => setP(!p)}
       className={cn(
-        "inline-flex size-10 items-center justify-center rounded-box border transition-colors disabled:cursor-not-allowed disabled:opacity-50 [&>svg]:size-4",
-        p ? "border-primary bg-tint text-primary" : "border-line-2 bg-bg text-ink hover:bg-layer-hover",
+        "inline-flex size-9 items-center justify-center rounded-box border transition-[background-color,border-color,color,transform] duration-[110ms] ease-standard active:scale-[.94] [&>svg]:transition-transform [&>svg]:duration-150 [&>svg]:ease-spring disabled:cursor-not-allowed disabled:opacity-50 [&>svg]:size-4",
+        p ? "border-ss-blue-100 bg-ss-blue-100 text-ss-blue-800 dark:border-info-bg dark:bg-info-bg dark:text-info-text [&>svg]:scale-110" : "border-transparent bg-transparent text-link hover:bg-hover active:bg-press",
         className,
       )}
       {...rest}
@@ -162,9 +177,11 @@ export function CopyButton({ value, label, onCopy, className }: { value: string;
       }}
       aria-label={name}
       title={name}
-      className={cn("relative inline-flex size-8 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-layer-hover hover:text-ink", className)}
+      className={cn("relative inline-flex size-8 items-center justify-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-[110ms] hover:bg-hover hover:text-ink active:scale-90", className)}
     >
-      {done ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
+      <span key={done ? "ok" : "copy"} className={cn("inline-grid transition-transform duration-150 ease-spring", done && "scale-[1.15] text-success animate-[pop_240ms_var(--ss-ease-spring)]")}>
+        {done ? <Check className="size-4" /> : <Copy className="size-4" />}
+      </span>
       <span aria-live="polite" className="sr-only">
         {done ? m.copied : ""}
       </span>
@@ -183,7 +200,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({ inl
     <a
       ref={ref}
       className={cn(
-        "inline-flex items-center gap-1 text-sm text-link hover:text-link-hover hover:underline active:underline",
+        "inline-flex items-center gap-1 bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_1px] bg-[position:0_100%] bg-no-repeat text-sm text-link transition-[background-size,color] duration-150 ease-standard hover:bg-[length:100%_1px] hover:text-link-hover rtl:bg-[position:100%_100%] [&_svg]:transition-transform hover:[&_svg]:translate-x-0.5 hover:[&_svg]:-translate-y-0.5",
         inline && "underline",
         className,
       )}

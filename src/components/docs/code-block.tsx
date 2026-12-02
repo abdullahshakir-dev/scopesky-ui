@@ -21,9 +21,9 @@ function highlight(code: string): ReactNode[] {
         : m[3]
           ? "text-[#006b9b] dark:text-[#65c0e9]"
           : m[4]
-            ? "text-[#8a3c04] dark:text-[#f1c21b]"
+            ? "text-[#8a3ffc] dark:text-[#be95ff]"
             : m[5]
-              ? "text-[#5e6e84] dark:text-[#a3afbf]"
+              ? "text-ink-3"
               : "text-ink-3";
     out.push(
       <span key={k++} className={cls}>

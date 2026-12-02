@@ -15,6 +15,9 @@ export interface Messages {
   save: string;
   delete: string;
   remove: (name: string) => string;
+  filter: string;
+  download: (name: string) => string;
+  goToSlide: (n: number) => string;
   noMatches: string;
   loading: string;
   copy: string;
@@ -25,12 +28,31 @@ export interface Messages {
   /* fields */
   showPassword: string;
   hidePassword: string;
+  pwStrength: string;
+  pwLevels: readonly [string, string, string, string];
+  pwRuleLength: string;
+  pwRuleCase: string;
+  pwRuleNumber: string;
+  pwRuleSymbol: string;
+  pwRuleMet: string;
+  pwRuleNotMet: string;
   decrease: string;
   increase: string;
   numberOutOfRange: (min: number, max: number) => string;
   search: string;
   openSearch: string;
   clearSearch: string;
+  filterBarSearch: string;
+  filters: string;
+  reset: string;
+  appliedFilters: string;
+  clearAll: string;
+  clear: string;
+  apply: string;
+  removeFilter: (name: string) => string;
+  clearFilter: (name: string) => string;
+  nSelected: (n: number) => string;
+  searchIn: (name: string) => string;
   chooseOption: string;
   chooseOptions: string;
   typeToFilter: string;
@@ -55,6 +77,7 @@ export interface Messages {
   uploadTitle: string;
   chooseFiles: string;
   dropFilesHint: string;
+  dropOrChoose: string;
   fileTooLarge: (maxSize: string) => string;
   fileTypeNotAllowed: string;
   uploading: string;
@@ -92,6 +115,7 @@ export interface Messages {
 
   /* navigation */
   breadcrumb: string;
+  showHiddenLevels: string;
   itemsPerPage: string;
   itemRange: (from: number, to: number, total: number) => string;
   pageNumber: string;
@@ -100,6 +124,7 @@ export interface Messages {
   nextPage: string;
   page: (n: number) => string;
   pagination: string;
+  showingRange: (from: number, to: number, total: number, noun?: string) => string;
   options: string;
   contextMenu: string;
   mainNavigation: string;
@@ -121,6 +146,12 @@ export interface Messages {
   copyMessage: string;
   helpful: string;
   jumpToLatest: string;
+  newMessages: string;
+  notHelpful: string;
+  typing: string;
+  sending: string;
+  sent: string;
+  read: string;
   stepsDone: (done: number, total: number) => string;
 }
 
@@ -133,6 +164,9 @@ export const enMessages: Messages = {
   save: "Save",
   delete: "Delete",
   remove: (name) => `Remove ${name}`,
+  filter: "Filter",
+  download: (name) => `Download ${name}`,
+  goToSlide: (n) => `Go to slide ${n}`,
   noMatches: "No matches. Try another word.",
   loading: "Loading",
   copy: "Copy",
@@ -142,12 +176,31 @@ export const enMessages: Messages = {
 
   showPassword: "Show password",
   hidePassword: "Hide password",
+  pwStrength: "Strength",
+  pwLevels: ["Weak", "Fair", "Good", "Strong"],
+  pwRuleLength: "At least 8 characters",
+  pwRuleCase: "Upper and lower case letters",
+  pwRuleNumber: "A number",
+  pwRuleSymbol: "A symbol like ! or #",
+  pwRuleMet: "(done)",
+  pwRuleNotMet: "(not yet)",
   decrease: "Decrease",
   increase: "Increase",
   numberOutOfRange: (min, max) => `Enter a number from ${min} to ${max}.`,
   search: "Search",
   openSearch: "Open search",
   clearSearch: "Clear search",
+  filterBarSearch: "Search by number or subject",
+  filters: "Filters",
+  reset: "Reset",
+  appliedFilters: "Applied filters",
+  clearAll: "Clear all",
+  clear: "Clear",
+  apply: "Apply",
+  removeFilter: (name) => `Remove filter ${name}`,
+  clearFilter: (name) => `Clear ${name}`,
+  nSelected: (n) => `${n} selected`,
+  searchIn: (name) => `Search ${name.toLowerCase()}`,
   chooseOption: "Choose an option",
   chooseOptions: "Choose options",
   typeToFilter: "Type to filter",
@@ -171,6 +224,7 @@ export const enMessages: Messages = {
   uploadTitle: "Upload files",
   chooseFiles: "Choose files",
   dropFilesHint: "or drag and drop them here",
+  dropOrChoose: "Drag and drop or choose file to upload",
   fileTooLarge: (max) => `File is over ${max}. Choose a smaller file.`,
   fileTypeNotAllowed: "This file type isn't supported.",
   uploading: "Uploading",
@@ -205,14 +259,16 @@ export const enMessages: Messages = {
   stepInvalid: "Has an error",
 
   breadcrumb: "Breadcrumb",
-  itemsPerPage: "Items per page:",
-  itemRange: (from, to, total) => `${from}–${to} of ${total} items`,
+  showHiddenLevels: "Show hidden levels",
+  itemsPerPage: "Rows per page",
+  itemRange: (from, to, total) => `${from}–${to} of ${total}`,
   pageNumber: "Page number",
   ofPages: (n) => `of ${n} page${n === 1 ? "" : "s"}`,
   previousPage: "Previous page",
   nextPage: "Next page",
   page: (n) => `Page ${n}`,
   pagination: "Pagination",
+  showingRange: (from, to, total, noun = "rows") => `Showing ${from}–${to} of ${total} ${noun}`,
   options: "Options",
   contextMenu: "Context menu",
   mainNavigation: "Main",
@@ -232,6 +288,12 @@ export const enMessages: Messages = {
   copyMessage: "Copy message",
   helpful: "Helpful",
   jumpToLatest: "Jump to latest",
+  newMessages: "New messages",
+  notHelpful: "Not helpful",
+  typing: "Typing",
+  sending: "Sending",
+  sent: "Sent",
+  read: "Read",
   stepsDone: (d, n) => `Checked ${d} of ${n} steps`,
 };
 
@@ -241,6 +303,9 @@ export const arMessages: Messages = {
   save: "حفظ",
   delete: "حذف",
   remove: (name) => `إزالة ${name}`,
+  filter: "تصفية",
+  download: (name) => `تنزيل ${name}`,
+  goToSlide: (n) => `انتقل إلى الشريحة ${n}`,
   noMatches: "لا نتائج مطابقة. جرّب كلمة أخرى.",
   loading: "جارٍ التحميل",
   copy: "نسخ",
@@ -250,12 +315,31 @@ export const arMessages: Messages = {
 
   showPassword: "إظهار كلمة المرور",
   hidePassword: "إخفاء كلمة المرور",
+  pwStrength: "القوة",
+  pwLevels: ["ضعيفة", "مقبولة", "جيدة", "قوية"],
+  pwRuleLength: "8 أحرف على الأقل",
+  pwRuleCase: "أحرف كبيرة وصغيرة",
+  pwRuleNumber: "رقم",
+  pwRuleSymbol: "رمز مثل ! أو #",
+  pwRuleMet: "(تم)",
+  pwRuleNotMet: "(لم يتم بعد)",
   decrease: "إنقاص",
   increase: "زيادة",
   numberOutOfRange: (min, max) => `أدخل رقماً من ${min} إلى ${max}.`,
   search: "بحث",
   openSearch: "فتح البحث",
   clearSearch: "مسح البحث",
+  filterBarSearch: "ابحث بالرقم أو الموضوع",
+  filters: "عوامل التصفية",
+  reset: "إعادة ضبط",
+  appliedFilters: "عوامل التصفية المطبقة",
+  clearAll: "مسح الكل",
+  clear: "مسح",
+  apply: "تطبيق",
+  removeFilter: (name) => `إزالة عامل ${name}`,
+  clearFilter: (name) => `مسح ${name}`,
+  nSelected: (n) => `${n} محددة`,
+  searchIn: (name) => `ابحث في ${name}`,
   chooseOption: "اختر خياراً",
   chooseOptions: "اختر خيارات",
   typeToFilter: "اكتب للتصفية",
@@ -278,6 +362,7 @@ export const arMessages: Messages = {
   timeZone: "المنطقة الزمنية",
   uploadTitle: "رفع الملفات",
   chooseFiles: "اختر الملفات",
+  dropOrChoose: "اسحب وأفلت أو اختر ملفًا للرفع",
   dropFilesHint: "أو اسحبها وأفلتها هنا",
   fileTooLarge: (max) => `حجم الملف أكبر من ${max}. اختر ملفاً أصغر.`,
   fileTypeNotAllowed: "نوع الملف هذا غير مدعوم.",
@@ -313,14 +398,16 @@ export const arMessages: Messages = {
   stepInvalid: "فيها خطأ",
 
   breadcrumb: "مسار التنقل",
-  itemsPerPage: "عناصر لكل صفحة:",
-  itemRange: (from, to, total) => `${from}–${to} من ${total} عنصر`,
+  showHiddenLevels: "إظهار المستويات المخفية",
+  itemsPerPage: "صفوف لكل صفحة",
+  itemRange: (from, to, total) => `${from}–${to} من ${total}`,
   pageNumber: "رقم الصفحة",
   ofPages: (n) => `من ${n} صفحة`,
   previousPage: "الصفحة السابقة",
   nextPage: "الصفحة التالية",
   page: (n) => `الصفحة ${n}`,
   pagination: "ترقيم الصفحات",
+  showingRange: (from, to, total, noun = "صفوف") => `عرض ${from}–${to} من ${total} ${noun}`,
   options: "خيارات",
   contextMenu: "قائمة السياق",
   mainNavigation: "التنقل الرئيسي",
@@ -340,6 +427,12 @@ export const arMessages: Messages = {
   copyMessage: "نسخ الرسالة",
   helpful: "مفيد",
   jumpToLatest: "الانتقال إلى الأحدث",
+  newMessages: "رسائل جديدة",
+  notHelpful: "غير مفيد",
+  typing: "يكتب",
+  sending: "جارٍ الإرسال",
+  sent: "أُرسلت",
+  read: "قُرئت",
   stepsDone: (d, n) => `تم فحص ${d} من ${n} خطوات`,
 };
 
