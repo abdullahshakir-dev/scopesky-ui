@@ -1,7 +1,10 @@
 name: CD
 
 # Release: bump "version" in packages/ui/package.json, commit, then
-#   git tag ui-v3.0.0 && git push origin ui-v3.0.0
+#   git tag ui-vX.Y.Z && git push origin ui-vX.Y.Z
+# The workflow STAGES the version on npm (trusted publishing, staged only).
+# It goes live once a maintainer approves it with 2FA: on npmjs.com
+# (package → staged versions) or with `npm stage list` + `npm stage approve <id>`.
 on:
   push:
     tags: ["ui-v*"]
@@ -62,10 +65,20 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # "prepack" builds the package (icons, TypeScript, CSS) before it is packed.
-      - name: Publish
+      # `npm stage` arrived in npm 12; Node 24 ships npm 11.
+      - name: Install npm 12
         if: steps.published.outputs.exists == 'false'
-        run: npm publish -w @scopesky/ui --access public --provenance
-        env:
-          # Repo secret (Settings → Secrets and variables → Actions). Never commit the token itself.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm install -g npm@12
+          npm --version
+
+      # Trusted publishing (OIDC, no token): the npm package allows this workflow
+      # (cd.yml) to stage versions only. "prepack" builds the package (icons,
+      # TypeScript, CSS) before it is packed.
+      - name: Stage for publishing
+        if: steps.published.outputs.exists == 'false'
+        run: npm stage publish -w @scopesky/ui --access public --provenance
+
+      - name: Next step
+        if: steps.published.outputs.exists == 'false'
+        run: echo "::notice::@scopesky/ui@${{ steps.pkg.outputs.version }} is staged. Approve it on npmjs.com (package → staged versions) or with 'npm stage approve <id>' to publish it."
