@@ -1,7 +1,7 @@
 {
   "name": "@scopesky/ui",
-  "version": "4.0.0",
-  "description": "ScopeSky design system for React: 80+ components styled with Tailwind CSS v4, ScopeSky color tokens, light and dark themes, Arabic / RTL support and 105 Lucide icons. No runtime dependencies.",
+  "version": "4.1.0",
+  "description": "ScopeSky design system for React: 80+ components styled with Tailwind CSS v4, ScopeSky color tokens, light and dark themes, Arabic / RTL support and 105 Lucide icons. Your className overrides the defaults (tailwind-merge).",
   "keywords": [
     "scopesky",
     "react",
@@ -110,14 +110,17 @@
     "react-dom": ">=18"
   },
   "devDependencies": {
-    "@types/react": "^19",
-    "typescript": "^5",
     "@tailwindcss/node": "^4.3.3",
     "@tailwindcss/oxide": "^4.3.3",
-    "tailwindcss": "^4.3.3"
+    "@types/react": "^19",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5"
   },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "tailwind-merge": "^3.7.3"
   }
 }

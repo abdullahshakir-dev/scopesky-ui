@@ -5,6 +5,13 @@ export const metadata: Metadata = { title: "Changelog" };
 
 const releases = [
   {
+    version: "4.1.0",
+    date: "5 December 2026",
+    notes: [
+      "The className you pass now replaces the component's conflicting default classes, so <UIShell className=\"h-dvh\" /> changes the height instead of adding a second one. The package uses tailwind-merge for this, its first runtime dependency.",
+    ],
+  },
+  {
     version: "4.0.0",
     date: "2 December 2026",
     notes: [

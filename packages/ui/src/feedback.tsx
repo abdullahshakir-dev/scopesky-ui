@@ -65,7 +65,7 @@ export function Notification({ kind = "info", title, subtitle, children, variant
       className={cn(
         "relative flex w-full items-start gap-3 overflow-hidden rounded-box border text-sm",
         variant === "toast"
-          ? "max-w-[460px] flex-col gap-0.5 border-white/10 bg-[rgb(17_17_17/0.9)] py-2.5 ps-3 pe-12 text-[#f4f4f4] shadow-[0_18px_40px_rgb(0_0_0/0.28),0_2px_6px_rgb(0_0_0/0.18)] backdrop-blur-[14px] backdrop-saturate-[1.4] animate-toast dark:bg-[rgb(38_38_38/0.92)]"
+          ? "max-w-[460px] flex-col border-white/10 bg-[rgb(17_17_17/0.9)] py-2.5 ps-3 pe-12 text-[#f4f4f4] shadow-[0_18px_40px_rgb(0_0_0/0.28),0_2px_6px_rgb(0_0_0/0.18)] backdrop-blur-[14px] backdrop-saturate-[1.4] animate-toast dark:bg-[rgb(38_38_38/0.92)]"
           : cn("min-h-12 py-3 ps-3.5 pe-3 animate-msg-in", lowContrast ? cn(k.bg, k.bar, "text-ink") : "border-transparent bg-inverse text-inverse-ink"),
         className,
       )}
@@ -75,7 +75,7 @@ export function Notification({ kind = "info", title, subtitle, children, variant
       ) : (
         <span className="mt-0.5 shrink-0">{k.icon}</span>
       )}
-      <div className={cn("flex flex-1 flex-wrap items-baseline gap-x-1.5 gap-y-1", variant === "toast" && "min-h-7 flex-col justify-center gap-0 ps-10")}>
+      <div className={cn("flex flex-1 flex-wrap items-baseline gap-x-1.5 gap-y-1", variant === "toast" && "min-h-7 flex-col justify-center ps-10")}>
         <p className={cn("font-semibold", variant === "toast" && "text-white")}>{title}</p>
         {subtitle && <p className={cn(variant === "toast" && "text-[13px] text-[#c6c6c6]")}>{subtitle}</p>}
         {children}
@@ -318,8 +318,9 @@ export function ProgressIndicator({
                 key={state}
                 aria-hidden
                 className={cn(
-                  "grid shrink-0 place-items-center rounded-full font-medium leading-none transition-[background-color,color,box-shadow] duration-300 ease-standard",
+                  "grid shrink-0 place-items-center rounded-full font-medium transition-[background-color,color,box-shadow] duration-300 ease-standard",
                   lg ? "size-8 text-sm [&>svg]:size-[18px]" : "size-6 text-xs [&>svg]:size-3.5",
+                  "leading-none", // after the text size, which tailwind-merge would let override it
                   state === "invalid" ? "bg-[#b91c1c] text-white" : state === "incomplete" ? "bg-layer-hover text-ink-2" : "bg-primary text-on-color",
                   state === "current" && "animate-step-pop shadow-[0_0_0_4px_color-mix(in_srgb,var(--primary)_18%,transparent)]",
                   s.disabled && state === "incomplete" && "opacity-45",
@@ -337,7 +338,7 @@ export function ProgressIndicator({
               {...(Txt === "button" ? { type: "button" as const, onClick: () => onStepClick?.(i) } : {})}
               className={cn("block min-w-0 pe-3 text-start", vertical ? "mb-[18px] pt-0.5" : "mt-2.5", Txt === "button" && "cursor-pointer rounded-sm hover:[&>b]:text-link")}
             >
-              <b className={cn("block leading-[1.43] transition-colors", lg ? "text-base" : "text-sm", state === "incomplete" ? "font-normal text-ink-2" : "font-medium text-ink")}>{s.label}</b>
+              <b className={cn("block transition-colors", lg ? "text-base" : "text-sm", "leading-[1.43]", state === "incomplete" ? "font-normal text-ink-2" : "font-medium text-ink")}>{s.label}</b>
               {s.note && <small className={cn("block text-xs leading-4", state === "invalid" ? "text-danger-text" : "text-ink-3")}>{s.note}</small>}
               <span className="sr-only">{stateText[state]}</span>
             </Txt>
