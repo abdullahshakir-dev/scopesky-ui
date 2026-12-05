@@ -4,8 +4,8 @@ The ScopeSky design system for React. 80+ hand-written components, styled with
 Tailwind CSS and themed in ScopeSky blue, for building ScopeSky websites and
 internal tools: forms, data tables, menus, dialogs, feedback and chat interfaces.
 
-- **Hand-written React + Tailwind CSS.** No UI framework underneath and no runtime
-  dependencies: just React and the package's own CSS.
+- **Hand-written React + Tailwind CSS.** No UI framework underneath: just React, the
+  package's own CSS and `tailwind-merge`, so your `className` overrides the defaults.
 - **Arabic and RTL first.** Components use logical properties and mirror on their own.
   Every text a component writes itself (labels, empty states, screen-reader text)
   comes in English and Arabic.

@@ -905,7 +905,7 @@ export function Attachment({
         className,
       )}
     >
-      <span aria-hidden className={cn("grid shrink-0 place-items-center font-bold leading-none text-white", chip ? "size-6 rounded-full text-[8px]" : "h-10 w-9 rounded-md text-[10px]")} style={{ background: color }}>
+      <span aria-hidden className={cn("grid shrink-0 place-items-center font-bold text-white", chip ? "size-6 rounded-full text-[8px]" : "h-10 w-9 rounded-md text-[10px]", "leading-none")} style={{ background: color }}>
         {badge}
       </span>
       <span className="min-w-0">
