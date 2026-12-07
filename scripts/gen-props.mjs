@@ -80,7 +80,8 @@ for (const sf of program.getSourceFiles()) {
         type: typeText(pType, param, pDecl),
         default: defaults[p.getName()] ?? "",
         required: !optional,
-        description: ts.displayPartsToString(p.getDocumentationComment(checker)),
+        // Same output on Windows (CRLF checkouts) and Linux CI.
+        description: ts.displayPartsToString(p.getDocumentationComment(checker)).replace(/\r\n/g, "\n"),
       });
     }
     // Only keep things that look like components (they take a props object).

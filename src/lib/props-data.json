@@ -2946,7 +2946,7 @@
    "type": "boolean",
    "default": "false",
    "required": false,
-   "description": "Leave filtering and sorting to you, for example on the server: the table\r\nshows `data` as given and only reports filter / sort changes."
+   "description": "Leave filtering and sorting to you, for example on the server: the table\nshows `data` as given and only reports filter / sort changes."
   },
   {
    "name": "toolbar",
@@ -4500,7 +4500,7 @@
    "type": "() => void | Promise<unknown>",
    "default": "",
    "required": true,
-   "description": "Runs when the action button is pressed. The dialog closes afterwards. If it\r\nreturns a promise, the buttons wait for it, and the dialog stays open if it rejects."
+   "description": "Runs when the action button is pressed. The dialog closes afterwards. If it\nreturns a promise, the buttons wait for it, and the dialog stays open if it rejects."
   },
   {
    "name": "onCancel",
