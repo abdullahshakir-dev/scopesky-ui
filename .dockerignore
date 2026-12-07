@@ -1,0 +1,13 @@
+# Keep the build context small and free of local builds and secrets.
+.git
+.github
+.next
+node_modules
+packages/*/node_modules
+packages/ui/dist
+*.tgz
+*.tsbuildinfo
+.env
+.env.*
+Dockerfile
+.dockerignore
