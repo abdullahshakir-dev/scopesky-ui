@@ -6,7 +6,7 @@ import { DataViewPattern, EmptyStatesPattern, RequestFormPattern, SignInPattern 
 import { patterns } from "@/lib/registry";
 
 const views = {
-  "sign-in": { Comp: SignInPattern, uses: ["Radio button", "Text input", "Password input", "Checkbox", "Button", "Notification"] },
+  "sign-in": { Comp: SignInPattern, uses: ["Text input", "Password input", "Checkbox", "Link", "Button", "Input OTP", "Notification", "Loading"] },
   "data-view": { Comp: DataViewPattern, uses: ["Tabs", "Data table", "Tag", "Pagination", "Sheet", "Empty"] },
   "request-form": { Comp: RequestFormPattern, uses: ["Progress indicator", "Form group", "Text input", "Dropdown", "Text area", "File uploader"] },
   "empty-states": { Comp: EmptyStatesPattern, uses: ["Empty", "Button"] },

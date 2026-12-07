@@ -5,6 +5,16 @@ export const metadata: Metadata = { title: "Changelog" };
 
 const releases = [
   {
+    version: "4.2.0",
+    date: "7 December 2026",
+    notes: [
+      "Every Lucide icon is included: 2,506 icons from Lucide 1.88.0, up from 105. Import them by name (import { Rocket } from \"@scopesky/ui/icons\") or use <Icon name=\"rocket\" />. Names follow lucide-react, and Lucide's older alias names (AlertTriangle, Loader2 …) still work.",
+      "Nothing is renamed: every icon from 4.1.0 keeps its name and shape. The image icon is still exported as ImageIcon.",
+      "Importing an icon by name still only bundles that icon. <Icon name> now bundles all 2,506, so prefer the named components.",
+      "The Icons page shows 240 icons at a time, with Show more and a filter that searches them all.",
+    ],
+  },
+  {
     version: "4.1.0",
     date: "5 December 2026",
     notes: [

@@ -1,7 +1,7 @@
 {
   "name": "@scopesky/ui",
-  "version": "4.1.0",
-  "description": "ScopeSky design system for React: 80+ components styled with Tailwind CSS v4, ScopeSky color tokens, light and dark themes, Arabic / RTL support and 105 Lucide icons. Your className overrides the defaults (tailwind-merge).",
+  "version": "4.2.0",
+  "description": "ScopeSky design system for React: 80+ components styled with Tailwind CSS v4, ScopeSky color tokens, light and dark themes, Arabic / RTL support and every Lucide icon (2,500+). Your className overrides the defaults (tailwind-merge).",
   "keywords": [
     "scopesky",
     "react",
