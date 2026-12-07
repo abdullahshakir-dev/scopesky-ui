@@ -2,7 +2,7 @@
  "Icon": [
   {
    "name": "name",
-   "type": "'filter' | 'x' | 'alert-triangle' | 'align-center' | 'align-left' | 'align-right' | 'archive' | 'arrow-down' | 'arrow-left' | 'arrow-right' | 'arrow-up-down' | 'arrow-up' | 'bell' | 'bold' | 'book-open' | 'box' | 'boxes' | 'calendar-days' | 'calendar' | 'chart-column' | 'check-circle-2' | 'check' | 'chevron-down' | 'chevron-left' | 'chevron-right' | 'chevron-up' | 'circle-alert' | 'circle-dashed' | 'circle-x' | 'circle' | 'clipboard-list' | 'clock' | 'code' | 'copy' | 'corner-down-left' | 'credit-card' | 'database' | 'download' | 'external-link' | 'eye-off' | 'eye' | 'file-check' | 'file-search' | 'file-text' | 'file' | 'folder-open' | 'folder-plus' | 'folder' | 'globe' | 'grid-3x3' | 'grip-vertical' | 'history' | 'house' | 'image' | 'inbox' | 'info' | 'italic' | 'languages' | 'layers' | 'layout-grid' | 'layout-template' | 'lightbulb' | 'link' | 'list' | 'loader-2' | 'lock' | 'log-out' | 'mail' | 'maximize-2' | 'menu' | 'minimize-2' | 'minus' | 'moon' | 'more-horizontal' | 'more-vertical' | 'palette' | 'panel-left' | 'paperclip' | 'phone' | 'pin' | 'play' | 'plus' | 'rotate-ccw' | 'search-x' | 'search' | 'send' | 'settings' | 'share-2' | 'shield-check' | 'smile' | 'sparkles' | 'square-pen' | 'star' | 'sun' | 'tag' | 'thumbs-down' | 'thumbs-up' | 'trash-2' | 'underline' | 'upload' | 'user-circle' | 'user-plus' | 'user' | 'users' | 'wifi'",
+   "type": "IconName",
    "default": "",
    "required": true,
    "description": ""
@@ -115,7 +115,7 @@
  "Button": [
   {
    "name": "kind",
-   "type": "'primary' | 'secondary' | 'tertiary' | 'ghost' | 'danger' | 'danger--tertiary' | 'danger--ghost'",
+   "type": "'ghost' | 'primary' | 'secondary' | 'tertiary' | 'danger' | 'danger--tertiary' | 'danger--ghost'",
    "default": "\"primary\"",
    "required": false,
    "description": ""
@@ -2946,7 +2946,7 @@
    "type": "boolean",
    "default": "false",
    "required": false,
-   "description": "Leave filtering and sorting to you, for example on the server: the table\nshows `data` as given and only reports filter / sort changes."
+   "description": "Leave filtering and sorting to you, for example on the server: the table\r\nshows `data` as given and only reports filter / sort changes."
   },
   {
    "name": "toolbar",
@@ -4078,7 +4078,7 @@
   },
   {
    "name": "variant",
-   "type": "'dots' | 'numbers'",
+   "type": "'numbers' | 'dots'",
    "default": "\"numbers\"",
    "required": false,
    "description": "\"dots\" suits carousels and onboarding with a few pages."
@@ -4189,7 +4189,7 @@
   },
   {
    "name": "kind",
-   "type": "'primary' | 'tertiary' | 'ghost'",
+   "type": "'ghost' | 'primary' | 'tertiary'",
    "default": "\"primary\"",
    "required": false,
    "description": ""
@@ -4500,7 +4500,7 @@
    "type": "() => void | Promise<unknown>",
    "default": "",
    "required": true,
-   "description": "Runs when the action button is pressed. The dialog closes afterwards. If it\nreturns a promise, the buttons wait for it, and the dialog stays open if it rejects."
+   "description": "Runs when the action button is pressed. The dialog closes afterwards. If it\r\nreturns a promise, the buttons wait for it, and the dialog stays open if it rejects."
   },
   {
    "name": "onCancel",
@@ -4836,7 +4836,7 @@
   },
   {
    "name": "trigger",
-   "type": "'icon' | 'text'",
+   "type": "'text' | 'icon'",
    "default": "\"text\"",
    "required": false,
    "description": "text: a \"Show\" button under the title. icon: a chevron button beside it."

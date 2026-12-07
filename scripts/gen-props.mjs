@@ -22,8 +22,10 @@ const isNoise = (name, decl) => {
 
 const flags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseSingleQuotesForStringLiteralType;
 // Spell out unions of literals ('primary' | 'secondary' …) instead of an alias name like ButtonKind.
-const typeText = (t, node) => {
+const typeText = (t, node, decl) => {
   const parts = t.isUnion() ? t.types.filter((u) => !(u.flags & ts.TypeFlags.Undefined)) : [t];
+  // Very long unions (IconName lists every icon) are shown as written in the source.
+  if (parts.length > 40 && decl?.type) return decl.type.getText(decl.getSourceFile());
   if (parts.length > 1 && parts.every((u) => u.isLiteral() || u.flags & ts.TypeFlags.BooleanLiteral)) {
     const lits = parts.map((u) => checker.typeToString(u, node, flags));
     if (lits.length === 2 && lits.includes("true") && lits.includes("false")) return "boolean";
@@ -75,7 +77,7 @@ for (const sf of program.getSourceFiles()) {
       const optional = (p.flags & ts.SymbolFlags.Optional) !== 0;
       props.push({
         name: p.getName(),
-        type: typeText(pType, param),
+        type: typeText(pType, param, pDecl),
         default: defaults[p.getName()] ?? "",
         required: !optional,
         description: ts.displayPartsToString(p.getDocumentationComment(checker)),

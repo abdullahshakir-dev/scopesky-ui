@@ -8,7 +8,7 @@ feedback and chat interfaces.
 - Arabic and RTL first, with English and Arabic text built in.
 - Light and dark themes from one set of color tokens.
 - Accessible, keyboard-friendly, and ready for plain forms and react-hook-form.
-- 105 tree-shakable [Lucide](https://lucide.dev) icons and full TypeScript types.
+- Every [Lucide](https://lucide.dev) icon (2,500+), tree-shakable, and full TypeScript types.
 
 **📖 Full documentation, setup guides and the component reference:
 [github.com/abdullahshakir-dev/scopesky-ui](https://github.com/abdullahshakir-dev/scopesky-ui#readme)**

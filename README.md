@@ -15,7 +15,7 @@ internal tools: forms, data tables, menus, dialogs, feedback and chat interfaces
   support where not, and colors checked against WCAG AA.
 - **Works with any form setup.** Every input can be controlled or uncontrolled, takes a
   `name` for plain form submits and forwards its `ref` (react-hook-form ready).
-- **105 icons** from [Lucide](https://lucide.dev), tree-shakable.
+- **Every Lucide icon** (2,500+) from [Lucide](https://lucide.dev), tree-shakable.
 - **TypeScript** types for every component and prop.
 
 ## Contents
@@ -61,7 +61,7 @@ Each group is also a module you can import on its own:
 | `@scopesky/ui/filter-bar`   | FilterBar                                                    |
 | `@scopesky/ui/overlays`     | Dialogs, sheets, drawers and layout helpers                  |
 | `@scopesky/ui/conversation` | Chat and assistant parts                                     |
-| `@scopesky/ui/icons`        | 105 icon components and `<Icon name>`                        |
+| `@scopesky/ui/icons`        | 2,500+ icon components and `<Icon name>`                     |
 | `@scopesky/ui/locale`       | LocaleProvider, English and Arabic text                      |
 | `@scopesky/ui/hooks`        | The hooks the components are built on                        |
 | `@scopesky/ui/utils`        | `cn`, `copyText`, `normalizeOptions`                         |
@@ -515,7 +515,7 @@ import { Icon, Search } from "@scopesky/ui/icons";
 ```
 
 Icons take the current text color and are tree-shakable: importing one doesn't bundle
-the others. `iconNames` lists all 105 names, and the raw SVG files ship too:
+the others. `iconNames` lists every name, and the raw SVG files ship too:
 `@scopesky/ui/icons/search.svg`.
 
 The icons are from [Lucide](https://lucide.dev) and are used under Lucide's ISC

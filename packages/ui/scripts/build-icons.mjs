@@ -48,4 +48,29 @@ export type IconName = keyof typeof iconData;
 export const iconNames: readonly IconName[] = ${JSON.stringify(Object.keys(icons))};
 `;
 writeFileSync(join(root, "src", "icon-data.ts"), out);
-console.log(`icons: wrote ${files.length} icons to src/icon-data.ts`);
+
+// Named components (House, Search …) go between the markers in src/icons.tsx.
+// The name is the file name in PascalCase, like lucide-react. When two files
+// give the same name (arrow-down-01 / arrow-down-0-1) the first one wins; both
+// still work with <Icon name>.
+const renamed = { image: "ImageIcon" }; // Image would hide the DOM's Image constructor.
+const reserved = new Set(["Icon", "IconProps", "IconName", "IconComponent", "IconShape", "Svg", "make", "iconNames", "iconData"]);
+const pascal = (k) => renamed[k] ?? k.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
+const taken = new Set();
+const components = [];
+for (const k of Object.keys(icons)) {
+  const c = pascal(k);
+  if (reserved.has(c)) throw new Error(`Icon ${k} would clash with ${c} in icons.tsx; add it to \`renamed\``);
+  if (taken.has(c)) continue;
+  taken.add(c);
+  components.push(`export const ${c} = /*#__PURE__*/ make(${JSON.stringify(k)}, d.${ident(k)});`);
+}
+const iconsFile = join(root, "src", "icons.tsx");
+const src = readFileSync(iconsFile, "utf8");
+const eol = src.includes("\r\n") ? "\r\n" : "\n";
+const start = src.match(/^\/\/ <generated[^\n]*\n/m);
+const end = src.indexOf("// </generated>");
+if (!start || end < 0) throw new Error("src/icons.tsx is missing the // <generated …> … // </generated> markers");
+const from = start.index + start[0].length;
+writeFileSync(iconsFile, src.slice(0, from) + components.join(eol) + eol + src.slice(end));
+console.log(`icons: wrote ${files.length} icons to src/icon-data.ts and ${components.length} components to src/icons.tsx`);
