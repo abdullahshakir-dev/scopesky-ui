@@ -70,7 +70,7 @@ export const patterns = [
     slug: "sign-in",
     name: "Sign-in",
     description:
-      "Bilingual sign-in with phone or email, shown right to left in Arabic.",
+      "The customer portal sign-in, working: field validation, show password, a verification code step and success. Opens right to left in Arabic.",
   },
   {
     slug: "data-view",
