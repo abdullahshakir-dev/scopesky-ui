@@ -1,0 +1,56 @@
+# Deploys the docs site to the internal VM (172.16.91.91) on every push to main.
+#
+# The job runs on a GitLab Runner installed on that VM (shell executor, tag
+# "scopesky-vm"), so it builds and runs the Docker image locally: no SSH keys
+# or registry needed. Nginx on the VM serves HTTPS and proxies to
+# 127.0.0.1:3000.
+#
+# If the build fails, the running site is untouched. If the new container is
+# not healthy within ~90 s, the previous image is started again and the job
+# fails.
+
+stages:
+  - deploy
+
+deploy:
+  stage: deploy
+  tags:
+    - scopesky-vm
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  resource_group: production
+  environment:
+    name: production
+    url: https://172.16.91.91
+  variables:
+    APP: scopesky-ui
+    IMAGE: scopesky-ui
+  script:
+    # Retagging "latest" leaves the old image untagged, so prune removes it
+    # once the new container is up (the rollback below uses its ID).
+    - docker build --label "commit=$CI_COMMIT_SHA" -t "$IMAGE:latest" .
+    - |
+      PREV=$(docker inspect -f '{{.Image}}' "$APP" 2>/dev/null || true)
+      run_app() {
+        docker rm -f "$APP" >/dev/null 2>&1 || true
+        docker run -d --name "$APP" --restart unless-stopped -p 127.0.0.1:3000:3000 "$1"
+      }
+      wait_healthy() {
+        for _ in $(seq 1 30); do
+          [ "$(docker inspect -f '{{.State.Health.Status}}' "$APP")" = healthy ] && return 0
+          sleep 3
+        done
+        return 1
+      }
+      run_app "$IMAGE:latest"
+      if ! wait_healthy; then
+        echo "New container is not healthy. Last logs:"
+        docker logs --tail 50 "$APP" || true
+        if [ -n "$PREV" ]; then
+          echo "Rolling back to the previous image."
+          run_app "$PREV"
+        fi
+        exit 1
+      fi
+      echo "Deployed $CI_COMMIT_SHORT_SHA"
+    - docker image prune -f
