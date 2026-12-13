@@ -27,8 +27,15 @@ export function useControllableState<T>(
   return [current, set];
 }
 
-/** Calls `onAway` when a pointer goes down outside `ref`, or Escape is pressed. */
-export function useDismiss<T extends HTMLElement>(open: boolean, onAway: () => void): RefObject<T | null> {
+/**
+ * Calls `onAway` when a pointer goes down outside `ref` (and outside any of `also`,
+ * such as a menu rendered in a portal), or Escape is pressed.
+ */
+export function useDismiss<T extends HTMLElement>(open: boolean, onAway: () => void, ...also: RefObject<HTMLElement | null>[]): RefObject<T | null> {
+  const alsoRef = useRef(also);
+  useEffect(() => {
+    alsoRef.current = also;
+  });
   const ref = useRef<T>(null);
   const cb = useRef(onAway);
   useEffect(() => {
@@ -37,7 +44,8 @@ export function useDismiss<T extends HTMLElement>(open: boolean, onAway: () => v
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) cb.current();
+      const t = e.target as Node;
+      if (ref.current && !ref.current.contains(t) && !alsoRef.current.some((r) => r.current?.contains(t))) cb.current();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") cb.current();

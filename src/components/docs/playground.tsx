@@ -76,15 +76,17 @@ export function PreviewCanvas({
   );
 }
 
-function ControlField({ c, value, onChange }: { c: Control; value: string | boolean; onChange: (v: string | boolean) => void }) {
+/** stacked: label above the control, as in the wide properties row, so each switch sits under its own name. */
+function ControlField({ c, value, onChange, stacked }: { c: Control; value: string | boolean; onChange: (v: string | boolean) => void; stacked?: boolean }) {
   const id = useId();
   const label = ("label" in c && c.label) || c.name;
   if (c.type === "boolean")
     return (
-      <div className="flex items-center justify-between gap-3">
+      <div className={stacked ? "flex flex-col items-start gap-1.5" : "flex items-center justify-between gap-3"}>
         <label htmlFor={id} className="font-mono text-xs text-ink-2">
           {label}
         </label>
+        <span className={cn("inline-flex items-center", stacked && "h-9")}>
         <button
           id={id}
           type="button"
@@ -95,6 +97,7 @@ function ControlField({ c, value, onChange }: { c: Control; value: string | bool
         >
           <span className={cn("absolute top-0.5 size-4 rounded-full bg-white shadow transition-[inset-inline-start] duration-150", value ? "start-[18px]" : "start-0.5")} />
         </button>
+        </span>
       </div>
     );
   if (c.type === "select")
@@ -203,7 +206,7 @@ ${src.importLine}
             >
               <p className={cn("text-sm font-semibold text-ink", demo.layout === "stretch" && "col-span-full")}>Properties</p>
               {controls.map((c) => (
-                <ControlField key={c.name} c={c} value={values[c.name]} onChange={(nv) => setValues((p) => ({ ...p, [c.name]: nv }))} />
+                <ControlField key={c.name} c={c} stacked={demo.layout === "stretch"} value={values[c.name]} onChange={(nv) => setValues((p) => ({ ...p, [c.name]: nv }))} />
               ))}
               {controls.some((c) => c.name === "withIcon") && <p className="text-xs text-ink-3">“With icon” is a demo switch, not a component prop.</p>}
             </aside>

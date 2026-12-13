@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, ChevronLeft, ChevronRight, CornerDownLeft, Menu as MenuIcon, MoreHorizontal, MoreVertical, Search } from "./icons.js";
 import { cn } from "./utils.js";
 import { useControllableState, useDismiss } from "./hooks.js";
@@ -400,12 +401,98 @@ export function MenuList({ items, onItemSelect, label, className }: { items: rea
 
 function useMenu() {
   const [open, setOpen] = useState(false);
-  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
+  const panelRef = useRef<HTMLDivElement>(null);
+  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false), panelRef);
   const openAndFocus = () => {
     setOpen(true);
-    setTimeout(() => ref.current?.querySelector<HTMLElement>("[role=menuitem]:not([aria-disabled=true])")?.focus(), 0);
+    setTimeout(() => panelRef.current?.querySelector<HTMLElement>("[role=menuitem]:not([aria-disabled=true])")?.focus(), 0);
   };
-  return { open, setOpen, ref, openAndFocus };
+  return { open, setOpen, ref, panelRef, openAndFocus };
+}
+
+/**
+ * A menu panel rendered in a portal on <body> with fixed positioning, so a scrolling or
+ * clipped parent (a table, a card with overflow hidden) can never cut it off. It opens
+ * below the anchor, or above when there is more room there, and follows scrolling.
+ * The theme and text direction are copied from the anchor so dark mode and RTL still apply.
+ */
+function Floating({
+  anchorRef,
+  panelRef,
+  align,
+  matchWidth,
+  onClose,
+  children,
+}: {
+  anchorRef: RefObject<HTMLElement | null>;
+  panelRef: RefObject<HTMLDivElement | null>;
+  align: "start" | "end";
+  /** Makes the panel at least as wide as the anchor. */
+  matchWidth?: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const [pos, setPos] = useState<{ top: number; left?: number; right?: number; up: boolean; width: number } | null>(null);
+  const [scope, setScope] = useState<{ theme?: string; uiTheme?: string; dir: string; lang?: string }>({ dir: "ltr" });
+  useLayoutEffect(() => {
+    const a = anchorRef.current;
+    if (!a) return;
+    // Only the nearest themed ancestor counts: a light preview inside a dark page stays light.
+    const themed = a.closest("[data-theme],[data-ui-theme]");
+    setScope({
+      theme: themed?.getAttribute("data-theme") ?? undefined,
+      uiTheme: themed?.getAttribute("data-ui-theme") ?? undefined,
+      dir: getComputedStyle(a).direction,
+      lang: a.closest("[lang]")?.getAttribute("lang") ?? undefined,
+    });
+    const place = () => {
+      const r = a.getBoundingClientRect();
+      const h = panelRef.current?.offsetHeight ?? 0;
+      const vw = document.documentElement.clientWidth;
+      const below = window.innerHeight - r.bottom;
+      const up = below < h + 8 && r.top > below;
+      // "end" lines the panel up with the anchor's end edge: the right edge in LTR, the left in RTL.
+      const toRight = (align === "end") !== (getComputedStyle(a).direction === "rtl");
+      setPos({ top: up ? r.top - 4 : r.bottom + 4, up, width: r.width, ...(toRight ? { right: vw - r.right } : { left: r.left }) });
+    };
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [anchorRef, panelRef, align]);
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div
+      ref={panelRef}
+      data-theme={scope.theme}
+      data-ui-theme={scope.uiTheme}
+      dir={scope.dir}
+      lang={scope.lang}
+      onKeyDown={(e) => {
+        // The panel lives at the end of <body>: hand Tab back to the button that opened it.
+        if (e.key === "Tab") {
+          e.preventDefault();
+          onClose();
+          anchorRef.current?.querySelector<HTMLElement>("button")?.focus();
+        }
+      }}
+      className="fixed z-[70] text-ink"
+      style={{
+        top: pos?.top ?? 0,
+        left: pos?.left,
+        right: pos?.right,
+        minWidth: matchWidth ? pos?.width : undefined,
+        translate: pos?.up ? "0 -100%" : undefined,
+        visibility: pos ? "visible" : "hidden",
+      }}
+    >
+      {children}
+    </div>,
+    document.body,
+  );
 }
 
 export interface OverflowMenuProps {
@@ -419,7 +506,7 @@ export interface OverflowMenuProps {
 
 export function OverflowMenu({ items, label, onItemSelect, align = "end", vertical = true, className }: OverflowMenuProps) {
   const m = useMessages();
-  const { open, setOpen, ref, openAndFocus } = useMenu();
+  const { open, setOpen, ref, panelRef, openAndFocus } = useMenu();
   const name = label ?? m.options;
   return (
     <div ref={ref} className={cn("relative inline-flex", className)}>
@@ -434,7 +521,7 @@ export function OverflowMenu({ items, label, onItemSelect, align = "end", vertic
         {vertical ? <MoreVertical className="size-4" /> : <MoreHorizontal className="size-4" />}
       </button>
       {open && (
-        <div className={cn("absolute top-full z-40 mt-1", align === "end" ? "end-0" : "start-0")}>
+        <Floating anchorRef={ref} panelRef={panelRef} align={align} onClose={() => setOpen(false)}>
           <MenuList
             items={items}
             label={name}
@@ -443,14 +530,14 @@ export function OverflowMenu({ items, label, onItemSelect, align = "end", vertic
               onItemSelect?.(it);
             }}
           />
-        </div>
+        </Floating>
       )}
     </div>
   );
 }
 
 export function MenuButton({ label, items, kind = "primary", onItemSelect, className }: { label: string; items: readonly MenuItem[]; kind?: "primary" | "tertiary" | "ghost"; onItemSelect?: (item: MenuItem) => void; className?: string }) {
-  const { open, setOpen, ref, openAndFocus } = useMenu();
+  const { open, setOpen, ref, panelRef, openAndFocus } = useMenu();
   return (
     <div ref={ref} className={cn("relative inline-flex", className)}>
       <button
@@ -469,7 +556,7 @@ export function MenuButton({ label, items, kind = "primary", onItemSelect, class
         <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <div className="absolute start-0 top-full z-40 mt-1 w-full min-w-48">
+        <Floating anchorRef={ref} panelRef={panelRef} align="start" matchWidth onClose={() => setOpen(false)}>
           <MenuList
             items={items}
             label={label}
@@ -478,7 +565,7 @@ export function MenuButton({ label, items, kind = "primary", onItemSelect, class
               onItemSelect?.(it);
             }}
           />
-        </div>
+        </Floating>
       )}
     </div>
   );
