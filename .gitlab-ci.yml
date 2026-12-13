@@ -28,7 +28,10 @@ deploy:
   script:
     # Retagging "latest" leaves the old image untagged, so prune removes it
     # once the new container is up (the rollback below uses its ID).
-    - docker build --label "commit=$CI_COMMIT_SHA" -t "$IMAGE:latest" .
+    # Calls the buildx plugin binary directly: on the VM, `docker build` and
+    # `docker buildx` are not found for the gitlab-runner user, although the
+    # plugin itself runs fine.
+    - /usr/libexec/docker/cli-plugins/docker-buildx build --load --label "commit=$CI_COMMIT_SHA" -t "$IMAGE:latest" .
     - |
       PREV=$(docker inspect -f '{{.Image}}' "$APP" 2>/dev/null || true)
       run_app() {
