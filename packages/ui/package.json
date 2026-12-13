@@ -1,6 +1,6 @@
 {
   "name": "@scopesky/ui",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "description": "ScopeSky design system for React: 80+ components styled with Tailwind CSS v4, ScopeSky color tokens, light and dark themes, Arabic / RTL support and every Lucide icon (2,500+). Your className overrides the defaults (tailwind-merge).",
   "keywords": [
     "scopesky",
@@ -48,6 +48,10 @@
     "./button": {
       "types": "./dist/button.d.ts",
       "default": "./dist/button.js"
+    },
+    "./charts": {
+      "types": "./dist/charts.d.ts",
+      "default": "./dist/charts.js"
     },
     "./conversation": {
       "types": "./dist/conversation.d.ts",

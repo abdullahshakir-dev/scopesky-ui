@@ -1195,28 +1195,16 @@ export const components: WrittenDoc[] = [
     slug: "modal",
     name: "Modal",
     category: "Feedback",
-    description: "Dialog that interrupts to confirm a decision.",
-    exports: ["Modal", "Button"],
+    description: "A calm glass prompt that interrupts to confirm a decision.",
+    exports: ["Modal", "ModalButton"],
     overview:
-      "Modals interrupt the current task for a decision or short focused input. Keep them rare: every modal blocks the page. Danger modals confirm destructive actions.",
-    props: [
-      {
-        name: "size",
-        description: "Width.",
-      },
-      {
-        name: "danger",
-        description: "Destructive styling for the primary button.",
-      },
-      {
-        name: "open",
-        description: "Controls visibility.",
-      },
-    ],
+      "Modals interrupt the current task for a decision or short focused input. The card is glass over a softly blurred page, with an icon badge, a small close button and compact 36px buttons at the bottom end. Keep them rare: every modal blocks the page. Danger modals confirm destructive actions; success modals confirm something is done.",
+    props: [],
     usage: {
       use: [
         "Confirming destructive or irreversible actions.",
-        "Short, focused input that must happen before continuing.",
+        "Short, focused input that must happen before continuing, such as a rename.",
+        "Confirming that a request went through, with a reference to keep.",
       ],
       avoid: [
         "Long forms or complex flows: use a full page.",
@@ -1225,12 +1213,13 @@ export const components: WrittenDoc[] = [
     },
     content: [
       "Heading is a question for confirmations: “Delete this record?”.",
-      "Primary button repeats the action verb: “Delete”, not “Yes”.",
+      "Primary button repeats the action verb: “Delete”, not “Yes”. It goes last.",
+      "The other button is quiet: “Cancel”, “Not now” or “View request”.",
     ],
     a11y: [
-      "Focus moves into the modal on open and is trapped until it closes.",
+      "Focus moves into the modal on open and is trapped until it closes. Danger modals focus Cancel first.",
       "Focus returns to the trigger button on close.",
-      "Esc closes the modal; the heading labels the dialog.",
+      "Esc closes the modal; the heading labels the dialog. Danger modals use role alertdialog.",
     ],
     keyboard: [
       {
@@ -1238,12 +1227,8 @@ export const components: WrittenDoc[] = [
         action: "Closes the modal",
       },
       {
-        key: "Tab / Shift + Tab",
-        action: "Cycles through controls inside the modal",
-      },
-      {
-        key: "Enter",
-        action: "Activates the focused button",
+        key: "Tab",
+        action: "Moves between the buttons and fields inside",
       },
     ],
   },
@@ -2370,28 +2355,50 @@ export const components: WrittenDoc[] = [
     slug: "chart",
     name: "Chart",
     category: "Data display",
-    description: "Charts built on Recharts, themed with the ScopeSky colours.",
-    exports: ["ChartContainer", "ChartTooltip", "ChartLegend"],
+    description: "Line, donut, bar, scatter and correlation charts in glass cards, themed with the chart colours.",
+    exports: ["LineChart", "DonutChart", "BarChart", "BarList", "ScatterChart", "CorrelationMatrix", "ChartCard", "ChartLegend", "ChartToggle"],
     overview:
-      "Wraps Recharts with a config that names each series and its colour. Bars, lines, areas and pies share the same tooltip and legend. Series use the Blue scale: Blue 700 first, Blue 300 second.",
+      "Hand-built SVG charts, no chart library. Each one sits in a glass ChartCard with a title, a description, an actions slot and an optional takeaway line. Series take the five chart colours in a fixed order, with their own steps in dark mode. Every chart has a hover state, arrow-key navigation and a table of its numbers: visible with tableToggle, and always there for screen readers. Import them from @scopesky/ui/charts.",
     props: [],
     usage: {
-      use: ["Trends and comparisons on dashboards."],
-      avoid: ["A single number: use a KPI card."],
+      use: [
+        "LineChart for change over time, with the main series washed underneath.",
+        "DonutChart for a few parts of a whole (up to five).",
+        "BarChart to compare places or groups; BarList for a ranked list.",
+        "ScatterChart for two measures; CorrelationMatrix for how many measures move together.",
+      ],
+      avoid: [
+        "A single number: show it as a large figure instead.",
+        "Two y-axes: split the measures into two charts.",
+        "More than five series: fold the rest into “Other”.",
+      ],
     },
-    content: [],
+    content: [
+      "Title says what is measured; the description gives the unit and the period: “Terabytes per month, last 12 months”.",
+      "Use the footer for the one takeaway: “Home fiber grew 3 points since last quarter.”",
+      "Values, labels and legends use text colours, never the series colour.",
+    ],
     a11y: [
-      "Give the chart a title and a text summary.",
-      "Offer the numbers as a table too.",
+      "Each chart has a hidden table of its numbers; tableToggle shows it on screen too.",
+      "Series are named in a legend or at the line ends, so colour is never the only cue.",
+      "The plot is focusable; arrow keys move the highlighted point and the tooltip follows.",
     ],
     keyboard: [
       {
         key: "Tab",
-        action: "Focuses the chart",
+        action: "Focuses the plot",
       },
       {
         key: "← / →",
-        action: "Moves the tooltip between points",
+        action: "Moves the highlighted point",
+      },
+      {
+        key: "Home / End",
+        action: "Jumps to the first or last point",
+      },
+      {
+        key: "Esc",
+        action: "Clears the highlight",
       },
     ],
   },

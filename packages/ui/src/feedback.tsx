@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { forwardRef, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { AlertTriangle, Check, CheckCircle2, CircleAlert, Info, Sparkles, X } from "./icons.js";
 import { cn } from "./utils.js";
 import { Button } from "./button.js";
@@ -105,9 +105,62 @@ export function Notification({ kind = "info", title, subtitle, children, variant
 
 /* ---------- modal ---------- */
 
+export type ModalButtonKind = "primary" | "secondary" | "danger" | "ghost";
+
+export interface ModalButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** primary: the main action. danger: a destructive main action. secondary: outlined. ghost: quiet, for Cancel and Not now. */
+  kind?: ModalButtonKind;
+  /** md: 36px, the modal default. sm: 32px, for tight footers and toolbars. */
+  size?: "sm" | "md";
+  /** Shows a spinner and disables the button. */
+  loading?: boolean;
+}
+
+const modalKinds: Record<ModalButtonKind, string> = {
+  primary: "border-transparent bg-primary text-on-color shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] hover:bg-primary-hover active:bg-primary-active",
+  secondary:
+    "border-glass-border bg-glass-strong text-heading shadow-[0_1px_2px_rgb(15_23_42/0.05)] hover:border-line-2 hover:bg-bg active:bg-press dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 dark:active:bg-white/15",
+  danger: "border-transparent bg-[#da1e28] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] hover:bg-[#b91c1c] active:bg-[#991b1b]",
+  ghost: "border-transparent bg-transparent text-ink-2 hover:bg-hover hover:text-ink active:bg-press",
+};
+
+/** The smaller, quieter button used in modal and prompt footers: 36px high with 14px labels. */
+export const ModalButton = forwardRef<HTMLButtonElement, ModalButtonProps>(function ModalButton({ kind = "secondary", size = "md", loading, disabled, className, children, ...rest }, ref) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={cn(
+        "inline-flex shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-box border font-medium leading-none",
+        "transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-[110ms] ease-standard active:scale-[.97] active:duration-[70ms]",
+        "focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--focus)]",
+        "disabled:pointer-events-none disabled:opacity-45",
+        size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-3.5 text-sm",
+        modalKinds[kind],
+        className,
+      )}
+      {...rest}
+    >
+      {loading && <span aria-hidden className="size-3.5 animate-spin rounded-full border-2 border-current/30 border-t-current" />}
+      {children}
+    </button>
+  );
+});
+
+export type ModalTone = "default" | "danger" | "success";
+
+const badgeTone: Record<ModalTone, string> = {
+  default: "border-line-2 bg-layer text-ink-2",
+  danger: "border-danger-border bg-danger-bg text-danger",
+  success: "border-[color-mix(in_srgb,var(--info)_25%,transparent)] bg-info-bg text-info",
+};
+
 export interface ModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** A small line above the heading. */
   label?: ReactNode;
   heading: ReactNode;
   children: ReactNode;
@@ -122,10 +175,18 @@ export interface ModalProps {
   primaryLoading?: boolean;
   /** Makes the primary button submit this form (the id of a <form> inside or outside the modal). */
   formId?: string;
+  /** Same as tone="danger": a red action and a red icon badge. */
   danger?: boolean;
+  /** Colours the icon badge (and the action, for danger). */
+  tone?: ModalTone;
+  /** The icon in the badge above the heading. Danger and success modals get one by default; pass false for none. */
+  icon?: ReactNode | false;
+  /** Width: 400 / 480 / 680px. */
   size?: "xs" | "sm" | "md";
-  /** Replace the footer, or pass null for none. */
+  /** Replace the footer, or pass null for none. Build custom footers from ModalButton. */
   footer?: ReactNode | null;
+  /** Renders the card in place, without the overlay: for previews and docs. */
+  inline?: boolean;
   className?: string;
 }
 
@@ -143,12 +204,17 @@ export function Modal({
   primaryLoading,
   formId,
   danger,
+  tone: toneProp,
+  icon,
   size = "sm",
   footer,
+  inline,
   className,
 }: ModalProps) {
   const m = useMessages();
-  const ref = useFocusTrap<HTMLDivElement>(open, "[data-autofocus]");
+  const tone: ModalTone = toneProp ?? (danger ? "danger" : "default");
+  const isDanger = tone === "danger";
+  const ref = useFocusTrap<HTMLDivElement>(open && !inline, "[data-autofocus]");
   const id = useId();
   const close = () => !primaryLoading && onOpenChange(false);
   const closeRef = useRef(close);
@@ -156,68 +222,82 @@ export function Modal({
     closeRef.current = close;
   });
   useEffect(() => {
-    if (!open) return;
+    if (!open || inline) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     document.addEventListener("keydown", k);
     return () => document.removeEventListener("keydown", k);
-  }, [open]);
+  }, [open, inline]);
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay p-4 animate-fade" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div
-        ref={ref}
-        role={danger ? "alertdialog" : "dialog"}
-        aria-modal="true"
-        aria-labelledby={`${id}-h`}
-        aria-busy={primaryLoading || undefined}
-        className={cn(
-          "flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-box bg-bg text-ink shadow-ui-3 animate-dialog",
-          size === "xs" ? "max-w-[400px]" : size === "sm" ? "max-w-[560px]" : "max-w-[760px]",
-          className,
+  const badge = icon === false ? null : (icon ?? (tone === "danger" ? <AlertTriangle /> : tone === "success" ? <Check /> : null));
+  const card = (
+    <div
+      ref={inline ? undefined : ref}
+      role={isDanger ? "alertdialog" : "dialog"}
+      aria-modal={inline ? undefined : "true"}
+      aria-labelledby={`${id}-h`}
+      aria-busy={primaryLoading || undefined}
+      className={cn(
+        "relative flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-2xl border border-glass-border bg-glass-strong text-start text-ink backdrop-blur-2xl backdrop-saturate-150",
+        "shadow-[0_28px_70px_-20px_rgb(15_23_42/0.35),0_2px_8px_rgb(15_23_42/0.06)] dark:shadow-[0_28px_70px_-16px_rgb(0_0_0/0.7)]",
+        !inline && "animate-dialog",
+        size === "xs" ? "max-w-[400px]" : size === "sm" ? "max-w-[480px]" : "max-w-[680px]",
+        className,
+      )}
+    >
+      <div className="px-5 pt-5 pe-12">
+        {badge && (
+          <span aria-hidden className={cn("mb-3.5 inline-flex size-9 items-center justify-center rounded-[10px] border [&>svg]:size-[18px]", badgeTone[tone])}>
+            {badge}
+          </span>
         )}
-      >
-        <div className="relative px-6 pt-5 pb-2 pe-14">
-          {label && <p className="text-xs text-ink-2">{label}</p>}
-          <h2 id={`${id}-h`} className="text-xl font-normal text-heading">
-            {heading}
-          </h2>
-          <button type="button" aria-label={m.close} onClick={close} className="absolute end-4 top-4 inline-flex size-8 items-center justify-center rounded-lg text-ink-2 transition-[background-color,color,transform] duration-[110ms] hover:bg-hover hover:text-ink active:scale-90">
-            <X className="size-4" />
-          </button>
-        </div>
-        <div className="overflow-auto px-6 pb-5 pt-2 text-sm leading-6 text-ink-2">{children}</div>
-        {footer !== undefined ? (
-          footer && <div className="flex justify-end gap-2 border-t border-line px-5 py-3.5">{footer}</div>
-        ) : (
-          <div className="flex justify-end gap-2 border-t border-line px-5 py-3.5">
-            <Button
-              kind="tertiary"
-              size="md"
-              disabled={primaryLoading}
-              onClick={() => {
-                onSecondaryClick?.();
-                onOpenChange(false);
-              }}
-              data-autofocus={danger ? "" : undefined}
-            >
-              {secondaryText ?? m.cancel}
-            </Button>
-            <Button
-              kind={danger ? "danger" : "primary"}
-              size="md"
-              type={formId ? "submit" : "button"}
-              form={formId}
-              disabled={primaryDisabled || primaryLoading}
-              aria-busy={primaryLoading || undefined}
-              onClick={formId ? undefined : () => (onPrimaryClick ? onPrimaryClick() : onOpenChange(false))}
-              icon={primaryLoading ? <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : undefined}
-              data-autofocus={danger ? undefined : ""}
-            >
-              {primaryText ?? m.save}
-            </Button>
-          </div>
-        )}
+        {label && <p className="mb-0.5 text-xs text-ink-3">{label}</p>}
+        <h2 id={`${id}-h`} className="text-base font-semibold leading-snug tracking-[-0.01em] text-heading">
+          {heading}
+        </h2>
       </div>
+      <button
+        type="button"
+        aria-label={m.close}
+        onClick={close}
+        className="absolute end-3 top-3 inline-flex size-7 items-center justify-center rounded-lg text-ink-3 transition-[background-color,color,transform] duration-[110ms] hover:bg-hover hover:text-ink active:scale-90"
+      >
+        <X className="size-4" />
+      </button>
+      <div className="overflow-auto px-5 pt-1.5 pb-5 text-sm leading-6 text-ink-2">{children}</div>
+      {footer !== undefined ? (
+        footer && <div className="flex flex-wrap justify-end gap-2 px-5 pb-5">{footer}</div>
+      ) : (
+        <div className="flex flex-wrap justify-end gap-2 px-5 pb-5">
+          <ModalButton
+            kind="ghost"
+            disabled={primaryLoading}
+            onClick={() => {
+              onSecondaryClick?.();
+              onOpenChange(false);
+            }}
+            data-autofocus={isDanger ? "" : undefined}
+          >
+            {secondaryText ?? m.cancel}
+          </ModalButton>
+          <ModalButton
+            kind={isDanger ? "danger" : "primary"}
+            type={formId ? "submit" : "button"}
+            form={formId}
+            disabled={primaryDisabled}
+            loading={primaryLoading}
+            onClick={formId ? undefined : () => (onPrimaryClick ? onPrimaryClick() : onOpenChange(false))}
+            data-autofocus={isDanger ? undefined : ""}
+          >
+            {primaryText ?? m.save}
+          </ModalButton>
+        </div>
+      )}
+    </div>
+  );
+  if (inline) return card;
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-glass-scrim p-4 backdrop-blur-[6px] animate-fade" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+      {card}
     </div>
   );
 }

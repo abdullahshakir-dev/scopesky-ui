@@ -66,7 +66,7 @@ const map: Record<string, [name: string, file: string]> = {
   attachment: ["Attachment", "data"],
   avatar: ["Avatar", "data"],
   carousel: ["Carousel", "data"],
-  chart: ["BarChart", "data"],
+  chart: ["LineChart", "charts"],
   item: ["Item", "data"],
   kbd: ["Kbd", "data"],
   "alert-dialog": ["AlertDialog", "overlays"],

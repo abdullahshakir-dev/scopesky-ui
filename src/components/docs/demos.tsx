@@ -46,6 +46,7 @@ import {
   Share2,
   Play,
   Minus,
+  Pencil,
   SquarePen,
   Trash2,
   Underline,
@@ -113,7 +114,6 @@ import {
   Attachment,
   Avatar,
   AvatarGroup,
-  BarChart,
   Carousel,
   CodeSnippet,
   ContainedList,
@@ -124,7 +124,9 @@ import {
   Tile,
   TreeView,
 } from "@scopesky/ui/data";
+import { BarChart, BarList, CorrelationMatrix, DonutChart, LineChart, ScatterChart } from "@scopesky/ui/charts";
 import { FilterBarDemo, LettersTable } from "./letters";
+import { governorates, metricLabels, metricMatrix, subscribers, survey, tb, tickets, traffic } from "./chart-data";
 import { AlertDialog, AspectRatio, Collapsible, Drawer, HoverCard, Resizable, ScrollArea, Separator, Sheet } from "@scopesky/ui/overlays";
 import { Bubble, Marker, Message, MessageScroller, Trace, Typing, type TraceStep } from "@scopesky/ui/conversation";
 import { cn } from "@scopesky/ui/utils";
@@ -1545,30 +1547,58 @@ export const demos: Record<string, Demo> = {
   },
   modal: {
     controls: [
-      { name: "kind", type: "select", options: ["form", "passive", "long content"], default: "form" },
-      { name: "size", type: "select", options: ["xs", "sm", "md"], default: "sm" },
-      { name: "danger", type: "boolean", default: false },
+      { name: "kind", type: "select", options: ["confirm delete", "rename", "success", "form", "passive", "long content"], default: "confirm delete" },
+      { name: "size", type: "select", options: ["xs", "sm", "md"], default: "xs" },
+      { name: "icon", type: "boolean", default: true },
     ],
     render: (v, { t }) => (
       <State name="open" initial={false}>
-        {(open, set) => (
-          <>
-            <Button size="md" onClick={() => set(true)}>
-              {t("Open modal", "فتح النافذة")}
-            </Button>
-            <Modal
-              open={open}
-              onOpenChange={set}
-              onPrimaryClick={() => set(false)}
-              danger={!!v.danger}
-              size={v.size as "sm"}
-              label={t("Archive", "الأرشيف")}
-              heading={v.kind === "passive" ? t("Session ending soon", "الجلسة على وشك الانتهاء") : v.kind === "long content" ? t("Retention policy", "سياسة الحفظ") : t("New folder", "مجلد جديد")}
-              primaryText={v.kind === "long content" ? t("Accept", "موافقة") : v.danger ? t("Delete folder", "حذف المجلد") : t("Create folder", "إنشاء المجلد")}
-              secondaryText={v.kind === "long content" ? t("Decline", "رفض") : t("Cancel", "إلغاء")}
-              footer={v.kind === "passive" ? null : undefined}
-            >
-              {v.kind === "passive" ? (
+        {(open, set) => {
+          const k = v.kind as string;
+          const danger = k === "confirm delete";
+          const icon = !v.icon ? false : danger ? <Trash2 /> : k === "rename" ? <Pencil /> : k === "success" ? undefined : k === "form" ? <Folder /> : undefined;
+          return (
+            <>
+              <Button size="md" kind={danger ? "danger" : "primary"} onClick={() => set(true)}>
+                {danger ? t("Delete record", "حذف السجل") : t("Open modal", "فتح النافذة")}
+              </Button>
+              <Modal
+                open={open}
+                onOpenChange={set}
+                onPrimaryClick={() => set(false)}
+                danger={danger}
+                tone={k === "success" ? "success" : undefined}
+                icon={icon}
+                size={v.size as "sm"}
+                heading={
+                  danger
+                    ? t("Delete this record?", "حذف هذا السجل؟")
+                    : k === "rename"
+                      ? t("Rename dashboard", "إعادة تسمية اللوحة")
+                      : k === "success"
+                        ? t("Request submitted", "تم إرسال الطلب")
+                        : k === "passive"
+                          ? t("Session ending soon", "الجلسة على وشك الانتهاء")
+                          : k === "long content"
+                            ? t("Retention policy", "سياسة الحفظ")
+                            : t("New folder", "مجلد جديد")
+                }
+                primaryText={
+                  danger ? t("Delete", "حذف") : k === "rename" ? t("Save", "حفظ") : k === "success" ? t("Done", "تم") : k === "long content" ? t("Accept", "موافقة") : t("Create folder", "إنشاء المجلد")
+                }
+                secondaryText={k === "long content" ? t("Decline", "رفض") : k === "success" ? t("View request", "عرض الطلب") : t("Cancel", "إلغاء")}
+                footer={k === "passive" ? null : undefined}
+              >
+                {danger ? (
+                  t("This can’t be undone. The record and its history will be permanently removed.", "لا يمكن التراجع عن هذا الإجراء. سيُحذف السجل وكل سجله نهائيًا.")
+                ) : k === "rename" ? (
+                  <div className="grid gap-3">
+                    <p>{t("Everyone in your team sees the new name.", "يرى كل فريقك الاسم الجديد.")}</p>
+                    <TextInput label={t("Name", "الاسم")} defaultValue={t("Network overview", "نظرة عامة على الشبكة")} />
+                  </div>
+                ) : k === "success" ? (
+                  t("We’ll email you when an engineer is assigned. Your reference is SKY-REQ-20418.", "سنراسلك عند تعيين مهندس. رقمك المرجعي SKY-REQ-20418.")
+                ) : k === "passive" ? (
                 <p>{t("Your session will end in 5 minutes because you’ve been inactive. Save your work.", "ستنتهي جلستك بعد 5 دقائق بسبب عدم النشاط. احفظ عملك.")}</p>
               ) : v.kind === "long content" ? (
                 <div className="flex flex-col gap-3">
@@ -1584,9 +1614,10 @@ export const demos: Record<string, Demo> = {
                   <TextArea label={t("Description", "الوصف")} placeholder={t("Optional", "اختياري")} rows={3} />
                 </div>
               )}
-            </Modal>
-          </>
-        )}
+              </Modal>
+            </>
+          );
+        }}
       </State>
     ),
   },
@@ -2412,19 +2443,106 @@ export const demos: Record<string, Demo> = {
     render: (v, { t }) => <CarouselDemo t={t} autoplay={!!v.autoplay} loop={!!v.loop} perView={+v.perView} />,
   },
   chart: {
-    controls: [{ name: "series", type: "select", options: ["1", "2"], default: "2" }],
-    render: (v, { t }) => (
-      <BarChart
-        label={t("Letters per month", "الكتب شهريًا")}
-        description={t("Jan – Jun 2026", "يناير – يونيو 2026")}
-        categoryKey="month"
-        series={[
-          { key: "incoming", label: t("Incoming", "وارد"), color: "#0094DA" },
-          { key: "outgoing", label: t("Outgoing", "صادر"), color: "#004969" },
-        ].slice(0, +v.series) as { key: "incoming"; label: string; color: string }[]}
-        data={["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, i) => ({ month, incoming: [42, 55, 48, 70, 64, 82][i], outgoing: [30, 38, 44, 41, 52, 60][i] }))}
-      />
-    ),
+    controls: [
+      { name: "type", type: "select", options: ["line", "donut", "bars", "bar list", "scatter", "correlation"], default: "line" },
+      { name: "tableToggle", type: "boolean", default: true },
+      { name: "footer", type: "boolean", default: false },
+    ],
+    render: (v, { t }) => {
+      const common = { tableToggle: !!v.tableToggle, className: "w-full max-w-[680px]" };
+      switch (v.type) {
+        case "donut":
+          return (
+            <DonutChart
+              {...common}
+              title={t("Subscribers by plan", "المشتركون حسب الباقة")}
+              description={t("Active lines on 1 November 2026", "الخطوط الفعالة في 1 تشرين الثاني 2026")}
+              data={subscribers(t)}
+              nameKey="plan"
+              valueKey="lines"
+              centerLabel={t("subscribers", "مشترك")}
+              footer={v.footer ? t("Home fiber grew 3 points since last quarter.", "نمت الألياف المنزلية 3 نقاط منذ الربع الماضي.") : undefined}
+            />
+          );
+        case "bars":
+          return (
+            <BarChart
+              {...common}
+              title={t("New business by governorate", "الأعمال الجديدة حسب المحافظة")}
+              description={t("January to October, 2026 against 2025", "كانون الثاني إلى تشرين الأول، 2026 مقابل 2025")}
+              data={governorates(t)}
+              categoryKey="name"
+              series={[
+                { key: "y2026", label: "2026" },
+                { key: "y2025", label: "2025" },
+              ]}
+              showChange
+              footer={v.footer ? t("Every governorate grew; Nineveh grew fastest.", "نمت كل المحافظات، ونينوى الأسرع.") : undefined}
+            />
+          );
+        case "bar list":
+          return (
+            <BarList
+              {...common}
+              title={t("Support tickets by reason", "تذاكر الدعم حسب السبب")}
+              description={t("Last 30 days", "آخر 30 يومًا")}
+              data={tickets(t)}
+              nameKey="reason"
+              valueKey="count"
+              footer={v.footer ? t("1,360 tickets · median first reply 2 h 10 min", "1,360 تذكرة · متوسط أول رد ساعتان و10 دقائق") : undefined}
+            />
+          );
+        case "scatter":
+          return (
+            <ScatterChart
+              {...common}
+              title={t("Speed and satisfaction", "السرعة والرضا")}
+              description={t("38 customers surveyed in October", "38 عميلًا في استبيان تشرين الأول")}
+              data={survey}
+              xKey="speed"
+              yKey="score"
+              groupKey="plan"
+              groups={[
+                { value: "home", label: t("Home", "منزلي") },
+                { value: "business", label: t("Business", "أعمال") },
+              ]}
+              xLabel={t("Average measured speed (Mbps)", "متوسط السرعة المقاسة (ميغابت/ث)")}
+              yLabel={t("Satisfaction score", "درجة الرضا")}
+              xDomain={[0, 1000]}
+              yDomain={[40, 100]}
+              footer={v.footer ? t("Faster lines report higher satisfaction.", "الخطوط الأسرع تسجل رضا أعلى.") : undefined}
+            />
+          );
+        case "correlation":
+          return (
+            <CorrelationMatrix
+              {...common}
+              title={t("How service metrics move together", "كيف تتحرك مقاييس الخدمة معًا")}
+              description={t("Pearson r across 1,240 business lines", "معامل بيرسون عبر 1,240 خط أعمال")}
+              labels={metricLabels(t)}
+              values={metricMatrix}
+              footer={v.footer ? t("Satisfaction tracks speed most closely.", "الرضا يتبع السرعة أكثر من غيرها.") : undefined}
+            />
+          );
+        default:
+          return (
+            <LineChart
+              {...common}
+              title={t("Network traffic", "حركة الشبكة")}
+              description={t("Terabytes per month, last 12 months", "تيرابايت شهريًا، آخر 12 شهرًا")}
+              data={traffic(t)}
+              xKey="month"
+              series={[
+                { key: "downloads", label: t("Downloads", "التنزيل") },
+                { key: "uploads", label: t("Uploads", "الرفع") },
+              ]}
+              valueFormatter={tb}
+              footer={v.footer ? t("Downloads are up 87% on a year ago.", "التنزيل أعلى بنسبة 87% عن العام الماضي.") : undefined}
+            />
+          );
+      }
+    },
+    layout: "stretch",
   },
   item: {
     controls: [

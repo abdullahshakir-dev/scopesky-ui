@@ -3,12 +3,14 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PageHeader, PagerLinks } from "@/components/docs/doc-parts";
 import { DataViewPattern, EmptyStatesPattern, RequestFormPattern, SignInPattern } from "@/components/docs/patterns";
+import { DashboardPattern } from "@/components/docs/charts-showcase";
 import { patterns } from "@/lib/registry";
 
 const views = {
   "sign-in": { Comp: SignInPattern, uses: ["Text input", "Password input", "Checkbox", "Link", "Button", "Input OTP", "Notification", "Loading"] },
   "data-view": { Comp: DataViewPattern, uses: ["Tabs", "Data table", "Tag", "Pagination", "Sheet", "Empty"] },
   "request-form": { Comp: RequestFormPattern, uses: ["Progress indicator", "Form group", "Text input", "Dropdown", "Text area", "File uploader"] },
+  dashboard: { Comp: DashboardPattern, uses: ["Chart", "Modal", "Overflow menu", "Text input"] },
   "empty-states": { Comp: EmptyStatesPattern, uses: ["Empty", "Button"] },
 } as const;
 

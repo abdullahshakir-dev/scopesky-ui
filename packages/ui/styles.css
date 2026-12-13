@@ -6,7 +6,7 @@
  *
  * Holds the ScopeSky color tokens (light, the navy dark theme and the four
  * preview themes), the ScopeSky brand scale, Carbon motion tokens, shadows,
- * the 10px radius (rounded-box), fonts, animations and base rules.
+ * the chart palette, glass surfaces, the 10px radius (rounded-box), fonts, animations and base rules.
  * Set data-theme="dark" on <html> for dark mode.
  */
 
@@ -126,6 +126,30 @@
   --neutral-text: #475569;
   --skeleton: #e2e8f0;
   --skeleton-hi: #f1f5f9;
+  /* Charts: categorical order (never cycle), diverging coral → gray → blue, glass cards */
+  --chart-1: #1f8fd6;
+  --chart-2: #ef8a63;
+  --chart-3: #0d8c6c;
+  --chart-4: #8577de;
+  --chart-5: #e4a817;
+  --chart-div-n4: #d9683d;
+  --chart-div-n3: #ef8a63;
+  --chart-div-n2: #f6b595;
+  --chart-div-n1: #fbdccb;
+  --chart-div-0: #eef1f4;
+  --chart-div-p1: #d3e7f6;
+  --chart-div-p2: #9dcbee;
+  --chart-div-p3: #4fa3df;
+  --chart-div-p4: #1f7fc4;
+  --chart-div-ink: #0f172a;
+  --chart-div-ink-strong: #ffffff;
+  --chart-grid: #e6ecf2;
+  --chart-axis: #cbd8e3;
+  --glass: rgb(255 255 255 / 0.74);
+  --glass-strong: rgb(255 255 255 / 0.9);
+  --glass-border: rgb(203 216 227 / 0.65);
+  --glass-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 30px -12px rgb(15 23 42 / 0.12);
+  --glass-scrim: rgb(148 163 184 / 0.28);
   /* Luma loader */
   --luma-ink: var(--primary);
   --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
@@ -218,6 +242,29 @@
   --neutral-text: #b4c4cf;
   --skeleton: #16303f;
   --skeleton-hi: #1e3c4e;
+  --chart-1: #319dd4;
+  --chart-2: #db7149;
+  --chart-3: #0b7050;
+  --chart-4: #8d80e2;
+  --chart-5: #be8812;
+  --chart-div-n4: #e07a50;
+  --chart-div-n3: #b9603f;
+  --chart-div-n2: #7a4535;
+  --chart-div-n1: #45302d;
+  --chart-div-0: #1d3140;
+  --chart-div-p1: #173e57;
+  --chart-div-p2: #1d5a80;
+  --chart-div-p3: #2a7fb5;
+  --chart-div-p4: #47a3dc;
+  --chart-div-ink: #eaf1f6;
+  --chart-div-ink-strong: #ffffff;
+  --chart-grid: rgb(255 255 255 / 0.07);
+  --chart-axis: rgb(255 255 255 / 0.16);
+  --glass: rgb(19 40 54 / 0.62);
+  --glass-strong: rgb(16 34 46 / 0.88);
+  --glass-border: rgb(255 255 255 / 0.09);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 14px 36px -12px rgb(0 0 0 / 0.55);
+  --glass-scrim: rgb(2 10 16 / 0.5);
   /* Luma loader: lighter blue so it reads on navy. */
   --luma-ink: #65c0e9;
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.5);
@@ -306,6 +353,17 @@
   --color-neutral-text: var(--neutral-text);
   --color-skeleton: var(--skeleton);
   --color-skeleton-hi: var(--skeleton-hi);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-glass-border: var(--glass-border);
+  --color-glass-scrim: var(--glass-scrim);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
 
   --color-ss-sky: var(--ss-sky);
   --color-ss-ocean: var(--ss-ocean);
@@ -329,6 +387,7 @@
   --shadow-ui-1: var(--shadow-1);
   --shadow-ui-2: var(--shadow-2);
   --shadow-ui-3: var(--shadow-3);
+  --shadow-glass: var(--glass-shadow);
 
   --ease-standard: var(--ss-ease-standard);
   --ease-entrance: var(--ss-ease-entrance);

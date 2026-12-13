@@ -43,7 +43,7 @@ internal tools: forms, data tables, menus, dialogs, feedback and chat interfaces
 | Selection    | Checkbox, RadioGroup, Toggle, Dropdown, Select, ContentSwitcher                                                                                                          |
 | Feedback     | Notification, Modal, ProgressBar, ProgressIndicator, Loading, Skeleton, Tooltip, Toggletip, DefinitionTooltip, Popover, AILabel, Empty, Tag                              |
 | Navigation   | UIShell, Tabs, Breadcrumb, Pagination, PaginationNav, Command, Menubar, NavigationMenu, ContextMenuArea                                                                  |
-| Data display | DataTable, FilterBar, StructuredList, ContainedList, List, TreeView, Tile, Accordion, CodeSnippet, Attachment, Avatar, Carousel, BarChart, Item, Kbd                     |
+| Data display | DataTable, FilterBar, StructuredList, ContainedList, List, TreeView, Tile, Accordion, CodeSnippet, Attachment, Avatar, Carousel, Chart, Item, Kbd                         |
 | Overlays     | AlertDialog, Sheet, Drawer, HoverCard                                                                                                                                    |
 | Layout       | AspectRatio, Collapsible, Resizable, ScrollArea, Separator                                                                                                               |
 | Conversation | Bubble, Message, MessageScroller, Marker, Trace, Typing                                                                                                                  |
@@ -57,6 +57,7 @@ Each group is also a module you can import on its own:
 | `@scopesky/ui/fields`       | Every input and selection control                            |
 | `@scopesky/ui/feedback`     | Notification, Modal, progress, loading, tooltips, Tag, Empty |
 | `@scopesky/ui/navigation`   | Shell, tabs, menus, pagination, command palette              |
+| `@scopesky/ui/charts`       | Line, donut, bar, scatter and correlation charts             |
 | `@scopesky/ui/data`         | Tables, lists, tiles, accordion, charts, media               |
 | `@scopesky/ui/filter-bar`   | FilterBar                                                    |
 | `@scopesky/ui/overlays`     | Dialogs, sheets, drawers and layout helpers                  |
@@ -2079,11 +2080,11 @@ import { Loading } from "@scopesky/ui/feedback";
 
 #### Modal
 
-Dialog that interrupts to confirm a decision. Modals interrupt the current task for a decision or short focused input. Keep them rare: every modal blocks the page. Danger modals confirm destructive actions.
+A calm glass prompt that interrupts to confirm a decision. The card is glass over a softly blurred page, with an icon badge, a small close button and compact 36px buttons (`ModalButton`) at the bottom end. Keep them rare: every modal blocks the page. Danger modals confirm destructive actions; success modals confirm something is done.
 
 **Use it for:** Confirming destructive or irreversible actions; Short, focused input that must happen before continuing.
 
-**Import:** `import { Modal } from "@scopesky/ui/feedback";`
+**Import:** `import { Modal, ModalButton } from "@scopesky/ui/feedback";`
 
 **Example**
 
@@ -2136,10 +2137,15 @@ export function Example() {
 | `primaryDisabled?`  | `boolean`                 |         |                                                                                                    |
 | `primaryLoading?`   | `boolean`                 |         | Shows a spinner on the primary button and disables both buttons.                                   |
 | `formId?`           | `string`                  |         | Makes the primary button submit the form with this id.                                             |
-| `danger?`           | `boolean`                 |         | Destructive styling for the primary button.                                                        |
-| `size?`             | `'sm' \| 'md' \| 'xs'`    | `"sm"`  | Width of the dialog.                                                                               |
-| `footer?`           | `ReactNode`               |         | Replace the footer, or pass null for none.                                                         |
+| `danger?`           | `boolean`                 |         | Same as tone="danger": a red action and a red icon badge.                                          |
+| `tone?`             | `'default' \| 'danger' \| 'success'` |  | Colours the icon badge (and the action, for danger).                                          |
+| `icon?`             | `ReactNode \| false`      |         | The icon in the badge above the heading. Danger and success get one by default; false for none.   |
+| `size?`             | `'sm' \| 'md' \| 'xs'`    | `"sm"`  | Width: 400 / 480 / 680px.                                                                          |
+| `footer?`           | `ReactNode`               |         | Replace the footer, or pass null for none. Build custom footers from `ModalButton`.               |
+| `inline?`           | `boolean`                 |         | Renders the card in place, without the overlay: for previews and docs.                            |
 | `className?`        | `string`                  |         | Extra Tailwind classes, for example to set the size.                                               |
+
+**`ModalButton`**: the smaller, quieter button for prompts. `kind`: `"primary" | "secondary" | "danger" | "ghost"` (default secondary); `size`: `"md"` (36px, default) or `"sm"` (32px); `loading` shows a spinner. Put the main action last.
 
 #### Notification
 
@@ -3172,47 +3178,50 @@ import { Carousel } from "@scopesky/ui/data";
 
 #### Chart
 
-Charts built on Recharts, themed with the ScopeSky colours. Wraps Recharts with a config that names each series and its colour. Bars, lines, areas and pies share the same tooltip and legend. Series use the Blue scale: Blue 700 first, Blue 300 second.
+Line, donut, bar, scatter and correlation charts in glass cards. Hand-built SVG, no chart library. Series take the five chart colours (`--chart-1` … `--chart-5`: Sky Blue, Coral, Green, Violet, Amber) in a fixed order, with their own steps in dark mode. Every chart has a hover state, arrow-key navigation and a table of its numbers: hidden for screen readers, or on screen with `tableToggle`.
 
-**Use it for:** Trends and comparisons on dashboards.
+**Use it for:** Trends (`LineChart`), parts of a whole (`DonutChart`), comparisons (`BarChart`), ranked lists (`BarList`), two measures (`ScatterChart`) and many measures (`CorrelationMatrix`).
 
-**Import:** `import { BarChart } from "@scopesky/ui/data";`
+**Import:** `import { LineChart, DonutChart, BarChart, BarList, ScatterChart, CorrelationMatrix } from "@scopesky/ui/charts";` (also exported from `@scopesky/ui/data`)
 
 **Example**
 
 ```tsx
-import { BarChart } from "@scopesky/ui/data";
+import { LineChart, BarChart, ChartToggle } from "@scopesky/ui/charts";
+
+<LineChart
+  title="Network traffic"
+  description="Terabytes per month, last 12 months"
+  data={rows} // [{ month: "Dec", downloads: 760, uploads: 205 }, …]
+  xKey="month"
+  series={[
+    { key: "downloads", label: "Downloads" },
+    { key: "uploads", label: "Uploads" },
+  ]}
+  valueFormatter={(n) => `${n.toLocaleString()} TB`}
+  actions={<ChartToggle label="Period" value={range} onValueChange={setRange} options={[{ value: "6", label: "6M" }, { value: "12", label: "12M" }]} />}
+/>;
 
 <BarChart
-  label="Letters per month"
-  description="Jan – Jun 2026"
-  categoryKey="month"
-  series={[
-    { key: "incoming", label: "Incoming", color: "#0094DA" },
-    { key: "outgoing", label: "Outgoing", color: "#004969" },
-  ]}
-  data={[
-    { month: "Jan", incoming: 42, outgoing: 30 },
-    { month: "Feb", incoming: 55, outgoing: 38 },
-    { month: "Mar", incoming: 48, outgoing: 44 },
-    { month: "Apr", incoming: 70, outgoing: 41 },
-    { month: "May", incoming: 64, outgoing: 52 },
-    { month: "Jun", incoming: 82, outgoing: 60 },
-  ]}
+  title="New business by governorate"
+  tableToggle
+  showChange // tooltip: "+22% on 2025"
+  data={[{ name: "Baghdad", y2026: 512, y2025: 420 }, …]}
+  categoryKey="name"
+  series={[{ key: "y2026", label: "2026" }, { key: "y2025", label: "2025" }]}
 />;
 ```
 
-**Props** (`BarChart`)
+Every chart takes `title`, `description?`, `actions?` (controls at the top end), `footer?` (a one-line takeaway), `tableToggle?` and `className?`. `ChartCard`, `ChartLegend` and `ChartToggle` are exported for custom figures, and `chartColors`, `divergingColors` and `chartPalette` (hex values) for your own marks. `BarChart`'s old `label` prop still works as an alias of `title`.
 
-| Prop              | Type                          | Default                     | Description                                          |
-| ----------------- | ----------------------------- | --------------------------- | ---------------------------------------------------- |
-| `data`            | `readonly T[]`                |                             | Rows of any shape, one bar group each.               |
-| `categoryKey`     | `keyof T & string`            |                             | Field with each group's label (the x axis).          |
-| `series`          | `readonly BarSeries<T>[]`     |                             | Bars per group: { key, label, color? }.              |
-| `label`           | `ReactNode`                   |                             | Accessible description of the chart.                 |
-| `description?`    | `ReactNode`                   |                             | A line under the label, such as the date range.      |
-| `valueFormatter?` | `((value: number) => string)` | `(n) => n.toLocaleString()` |                                                      |
-| `className?`      | `string`                      |                             | Extra Tailwind classes, for example to set the size. |
+| Component           | Key props                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `LineChart`         | `data`, `xKey`, `series`, `area` (wash under the first series), `endLabels`, `defaultActiveIndex`, `valueFormatter`      |
+| `DonutChart`        | `data`, `nameKey`, `valueKey`, `colors?`, `centerValue?`, `centerLabel?`, `size?`                                        |
+| `BarChart`          | `data`, `categoryKey`, `series`, `showChange?`, `defaultActiveIndex?`                                                    |
+| `BarList`           | `data`, `nameKey`, `valueKey`, `color?`, `sort?`                                                                         |
+| `ScatterChart`      | `data`, `xKey`, `yKey`, `groupKey?` + `groups?`, `trendLine?`, `showCorrelation?`, `xLabel?`, `yLabel?`, `x/yDomain?`    |
+| `CorrelationMatrix` | `labels`, `values` (n×n r values; the lower triangle is drawn)                                                           |
 
 #### Code snippet
 

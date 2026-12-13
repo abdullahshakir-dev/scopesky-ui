@@ -209,6 +209,724 @@
    "description": ""
   }
  ],
+ "ChartCard": [
+  {
+   "name": "title",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "description",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A line under the title, such as the units and the period."
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Controls at the top end: a range toggle, an overflow menu …"
+  },
+  {
+   "name": "footer",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A one-line takeaway in a box under the chart."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "ChartLegend": [
+  {
+   "name": "items",
+   "type": "readonly ChartLegendItem[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "ChartToggle": [
+  {
+   "name": "options",
+   "type": "readonly { value: string; label: ReactNode; }[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "value",
+   "type": "string",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "onValueChange",
+   "type": "(value: string) => void",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "",
+   "required": true,
+   "description": "What the choice is about, for screen readers (\"Period\")."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "LineChart": [
+  {
+   "name": "data",
+   "type": "readonly T[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "xKey",
+   "type": "keyof T & string",
+   "default": "",
+   "required": true,
+   "description": "The field holding each point's label (the x axis)."
+  },
+  {
+   "name": "series",
+   "type": "readonly ChartSeries<T>[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "title",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "area",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Washes the area under the first series. Default true."
+  },
+  {
+   "name": "endLabels",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Names the last value of each series at the line's end. Default true."
+  },
+  {
+   "name": "defaultActiveIndex",
+   "type": "number",
+   "default": "",
+   "required": false,
+   "description": "The point highlighted before anyone hovers, e.g. the latest month."
+  },
+  {
+   "name": "valueFormatter",
+   "type": "((value: number) => string)",
+   "default": "plain",
+   "required": false,
+   "description": "Values in tooltips and end labels (\"1,420 TB\")."
+  },
+  {
+   "name": "tickFormatter",
+   "type": "((value: number) => string)",
+   "default": "plain",
+   "required": false,
+   "description": "Values on the y axis. Defaults to plain numbers."
+  },
+  {
+   "name": "height",
+   "type": "number",
+   "default": "220",
+   "required": false,
+   "description": "Plot height in px. Default 220."
+  },
+  {
+   "name": "description",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Extra controls at the top end, after the table toggle (a range toggle, an OverflowMenu …)."
+  },
+  {
+   "name": "footer",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A one-line takeaway under the chart."
+  },
+  {
+   "name": "tableToggle",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows a \"View as table\" button. The table is always there for screen readers."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "DonutChart": [
+  {
+   "name": "data",
+   "type": "readonly T[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "nameKey",
+   "type": "keyof T & string",
+   "default": "",
+   "required": true,
+   "description": "The field with each slice's name."
+  },
+  {
+   "name": "valueKey",
+   "type": "keyof T & string",
+   "default": "",
+   "required": true,
+   "description": "The field with each slice's number."
+  },
+  {
+   "name": "title",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "colors",
+   "type": "readonly string[]",
+   "default": "",
+   "required": false,
+   "description": "One CSS color per slice. Defaults to the chart colours in order."
+  },
+  {
+   "name": "centerValue",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "The big number in the middle. Defaults to the total, shortened (128.2K)."
+  },
+  {
+   "name": "centerLabel",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "The word under it. Defaults to \"Total\"."
+  },
+  {
+   "name": "valueFormatter",
+   "type": "((value: number) => string)",
+   "default": "compact",
+   "required": false,
+   "description": "Values in the legend and tooltip."
+  },
+  {
+   "name": "size",
+   "type": "number",
+   "default": "168",
+   "required": false,
+   "description": "Ring diameter in px. Default 168."
+  },
+  {
+   "name": "description",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Extra controls at the top end, after the table toggle (a range toggle, an OverflowMenu …)."
+  },
+  {
+   "name": "footer",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A one-line takeaway under the chart."
+  },
+  {
+   "name": "tableToggle",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows a \"View as table\" button. The table is always there for screen readers."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "BarChart": [
+  {
+   "name": "data",
+   "type": "readonly T[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "categoryKey",
+   "type": "keyof T & string",
+   "default": "",
+   "required": true,
+   "description": "The field holding each bar group's label (the x axis)."
+  },
+  {
+   "name": "series",
+   "type": "readonly ChartSeries<T>[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "title",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "label",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "showChange",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "With two series, the tooltip shows the first against the second (\"+22% on 2025\")."
+  },
+  {
+   "name": "defaultActiveIndex",
+   "type": "number",
+   "default": "",
+   "required": false,
+   "description": "The group highlighted before anyone hovers."
+  },
+  {
+   "name": "valueFormatter",
+   "type": "((value: number) => string)",
+   "default": "plain",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "tickFormatter",
+   "type": "((value: number) => string)",
+   "default": "plain",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "height",
+   "type": "number",
+   "default": "220",
+   "required": false,
+   "description": "Plot height in px. Default 220."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "description",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Extra controls at the top end, after the table toggle (a range toggle, an OverflowMenu …)."
+  },
+  {
+   "name": "footer",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A one-line takeaway under the chart."
+  },
+  {
+   "name": "tableToggle",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows a \"View as table\" button. The table is always there for screen readers."
+  }
+ ],
+ "BarList": [
+  {
+   "name": "data",
+   "type": "readonly T[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "nameKey",
+   "type": "keyof T & string",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "valueKey",
+   "type": "keyof T & string",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "title",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "color",
+   "type": "string",
+   "default": "chartColors[0]",
+   "required": false,
+   "description": "Any CSS color. Default the first chart colour."
+  },
+  {
+   "name": "sort",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Largest first. Default true."
+  },
+  {
+   "name": "valueFormatter",
+   "type": "((value: number) => string)",
+   "default": "plain",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "description",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Extra controls at the top end, after the table toggle (a range toggle, an OverflowMenu …)."
+  },
+  {
+   "name": "footer",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A one-line takeaway under the chart."
+  },
+  {
+   "name": "tableToggle",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows a \"View as table\" button. The table is always there for screen readers."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "ScatterChart": [
+  {
+   "name": "data",
+   "type": "readonly T[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "xKey",
+   "type": "keyof T & string",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "yKey",
+   "type": "keyof T & string",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "title",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "groupKey",
+   "type": "(keyof T & string)",
+   "default": "",
+   "required": false,
+   "description": "The field that puts each point in a group (and colour)."
+  },
+  {
+   "name": "groups",
+   "type": "readonly ScatterGroup[]",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "trendLine",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Draws the least-squares line through every point. Default true."
+  },
+  {
+   "name": "showCorrelation",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Shows Pearson's r in the corner (\"r = 0.91 strong positive\"). Default true."
+  },
+  {
+   "name": "xLabel",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "yLabel",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "xDomain",
+   "type": "readonly [number, number]",
+   "default": "",
+   "required": false,
+   "description": "Axis ranges. Default: rounded to fit the data."
+  },
+  {
+   "name": "yDomain",
+   "type": "readonly [number, number]",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "xFormatter",
+   "type": "((value: number) => string)",
+   "default": "plain",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "yFormatter",
+   "type": "((value: number) => string)",
+   "default": "plain",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "pointLabel",
+   "type": "((row: T) => ReactNode)",
+   "default": "",
+   "required": false,
+   "description": "The tooltip's heading for a point. Defaults to its group."
+  },
+  {
+   "name": "defaultActiveIndex",
+   "type": "number",
+   "default": "",
+   "required": false,
+   "description": "The point highlighted before anyone hovers (index in data)."
+  },
+  {
+   "name": "height",
+   "type": "number",
+   "default": "240",
+   "required": false,
+   "description": "Plot height in px. Default 240."
+  },
+  {
+   "name": "description",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Extra controls at the top end, after the table toggle (a range toggle, an OverflowMenu …)."
+  },
+  {
+   "name": "footer",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A one-line takeaway under the chart."
+  },
+  {
+   "name": "tableToggle",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows a \"View as table\" button. The table is always there for screen readers."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "CorrelationMatrix": [
+  {
+   "name": "labels",
+   "type": "readonly string[]",
+   "default": "",
+   "required": true,
+   "description": "One name per measure, in matrix order."
+  },
+  {
+   "name": "values",
+   "type": "readonly (readonly number[])[]",
+   "default": "",
+   "required": true,
+   "description": "The full n×n matrix of r values (−1 to 1). Only the lower triangle is drawn."
+  },
+  {
+   "name": "title",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "cellWidth",
+   "type": "number",
+   "default": "52",
+   "required": false,
+   "description": "Cell width in px. Default 52."
+  },
+  {
+   "name": "description",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Extra controls at the top end, after the table toggle (a range toggle, an OverflowMenu …)."
+  },
+  {
+   "name": "footer",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A one-line takeaway under the chart."
+  },
+  {
+   "name": "tableToggle",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows a \"View as table\" button. The table is always there for screen readers."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
  "Bubble": [
   {
    "name": "children",
@@ -2253,7 +2971,7 @@
    "type": "ReactNode",
    "default": "",
    "required": false,
-   "description": ""
+   "description": "A small line above the heading."
   },
   {
    "name": "primaryText",
@@ -2309,21 +3027,42 @@
    "type": "boolean",
    "default": "",
    "required": false,
-   "description": ""
+   "description": "Same as tone=\"danger\": a red action and a red icon badge."
+  },
+  {
+   "name": "tone",
+   "type": "'danger' | 'default' | 'success'",
+   "default": "",
+   "required": false,
+   "description": "Colours the icon badge (and the action, for danger)."
+  },
+  {
+   "name": "icon",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "The icon in the badge above the heading. Danger and success modals get one by default; pass false for none."
   },
   {
    "name": "size",
    "type": "'sm' | 'md' | 'xs'",
    "default": "\"sm\"",
    "required": false,
-   "description": ""
+   "description": "Width: 400 / 480 / 680px."
   },
   {
    "name": "footer",
    "type": "ReactNode",
    "default": "",
    "required": false,
-   "description": "Replace the footer, or pass null for none."
+   "description": "Replace the footer, or pass null for none. Build custom footers from ModalButton."
+  },
+  {
+   "name": "inline",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Renders the card in place, without the overlay: for previews and docs."
   },
   {
    "name": "className",
@@ -2782,6 +3521,29 @@
    "default": "",
    "required": false,
    "description": ""
+  }
+ ],
+ "ModalButton": [
+  {
+   "name": "kind",
+   "type": "'ghost' | 'primary' | 'secondary' | 'danger'",
+   "default": "\"secondary\"",
+   "required": false,
+   "description": "primary: the main action. danger: a destructive main action. secondary: outlined. ghost: quiet, for Cancel and Not now."
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'md'",
+   "default": "\"md\"",
+   "required": false,
+   "description": "md: 36px, the modal default. sm: 32px, for tight footers and toolbars."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows a spinner and disables the button."
   }
  ],
  "Kbd": [
@@ -3713,57 +4475,6 @@
    "default": "1",
    "required": false,
    "description": "Slides visible at once."
-  },
-  {
-   "name": "className",
-   "type": "string",
-   "default": "",
-   "required": false,
-   "description": ""
-  }
- ],
- "BarChart": [
-  {
-   "name": "data",
-   "type": "readonly T[]",
-   "default": "",
-   "required": true,
-   "description": ""
-  },
-  {
-   "name": "categoryKey",
-   "type": "keyof T & string",
-   "default": "",
-   "required": true,
-   "description": "The field holding each bar group's label (the x axis)."
-  },
-  {
-   "name": "series",
-   "type": "readonly BarSeries<T>[]",
-   "default": "",
-   "required": true,
-   "description": ""
-  },
-  {
-   "name": "label",
-   "type": "ReactNode",
-   "default": "",
-   "required": true,
-   "description": ""
-  },
-  {
-   "name": "description",
-   "type": "ReactNode",
-   "default": "",
-   "required": false,
-   "description": "A line under the label, such as the date range."
-  },
-  {
-   "name": "valueFormatter",
-   "type": "((value: number) => string)",
-   "default": "(n) => n.toLocaleString()",
-   "required": false,
-   "description": ""
   },
   {
    "name": "className",

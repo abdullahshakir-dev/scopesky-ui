@@ -85,6 +85,12 @@ export const patterns = [
       "A service request form using form groups, file upload and inline validation.",
   },
   {
+    slug: "dashboard",
+    name: "Dashboard",
+    description:
+      "Line, donut, bar, scatter and correlation charts in glass cards, light and dark, with the glass modal opening over them.",
+  },
+  {
     slug: "empty-states",
     name: "Empty states",
     description:

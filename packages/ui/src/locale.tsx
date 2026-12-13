@@ -100,6 +100,16 @@ export interface Messages {
   slideOf: (index: number, total: number) => string;
   carousel: string;
   emptyList: string;
+  viewAsTable: string;
+  viewAsChart: string;
+  /** The strength words, weakest first: below 0.1, 0.3, 0.6 and above. */
+  correlationStrength: readonly [string, string, string, string];
+  /** Negative, positive. */
+  correlationSign: readonly [string, string];
+  trend: string;
+  /** "+22% on 2025": a change against another series. */
+  changeOn: (change: string, against: string) => string;
+  total: string;
 
   /* feedback */
   closeNotification: string;
@@ -246,6 +256,13 @@ export const enMessages: Messages = {
   slideOf: (i, n) => `${i} of ${n}`,
   carousel: "Carousel",
   emptyList: "Nothing here yet.",
+  viewAsTable: "View as table",
+  viewAsChart: "View as chart",
+  correlationStrength: ["no link", "weak", "moderate", "strong"],
+  correlationSign: ["negative", "positive"],
+  trend: "Trend",
+  changeOn: (c, a) => `${c} on ${a}`,
+  total: "Total",
 
   closeNotification: "Close notification",
   finished: "Finished",
@@ -385,6 +402,13 @@ export const arMessages: Messages = {
   slideOf: (i, n) => `${i} من ${n}`,
   carousel: "عرض شرائح",
   emptyList: "لا شيء هنا بعد.",
+  viewAsTable: "عرض كجدول",
+  viewAsChart: "عرض كمخطط",
+  correlationStrength: ["لا علاقة", "ضعيف", "متوسط", "قوي"],
+  correlationSign: ["سلبي", "إيجابي"],
+  trend: "الاتجاه",
+  changeOn: (c, a) => `${c} مقارنة بـ ${a}`,
+  total: "المجموع",
 
   closeNotification: "إغلاق الإشعار",
   finished: "اكتمل",

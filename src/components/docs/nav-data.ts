@@ -28,6 +28,7 @@ export const nav: NavSection[] = [
       { title: "Colors", href: "/docs/foundations/colors" },
       { title: "Typography", href: "/docs/foundations/typography" },
       { title: "Spacing and shape", href: "/docs/foundations/spacing" },
+      { title: "Chart colours", href: "/docs/foundations/charts" },
       { title: "Icons", href: "/docs/foundations/icons" },
     ],
   },

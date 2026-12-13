@@ -5,6 +5,7 @@
  */
 import { Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
 import * as button from "@scopesky/ui/button";
+import * as charts from "@scopesky/ui/charts";
 import * as conversation from "@scopesky/ui/conversation";
 import * as data from "@scopesky/ui/data";
 import * as feedback from "@scopesky/ui/feedback";
@@ -21,6 +22,7 @@ const modules: [string, Record<string, unknown>][] = [
   ["@scopesky/ui/fields", fields],
   ["@scopesky/ui/feedback", feedback],
   ["@scopesky/ui/navigation", navigation],
+  ["@scopesky/ui/charts", charts],
   ["@scopesky/ui/data", data],
   ["@scopesky/ui/overlays", overlays],
   ["@scopesky/ui/conversation", conversation],

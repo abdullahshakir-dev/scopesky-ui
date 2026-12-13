@@ -5,6 +5,20 @@ export const metadata: Metadata = { title: "Changelog" };
 
 const releases = [
   {
+    version: "4.3.0",
+    date: "13 December 2026",
+    notes: [
+      "New charts module (@scopesky/ui/charts): LineChart, DonutChart, BarChart, BarList, ScatterChart and CorrelationMatrix, each in a glass ChartCard with a hover state, arrow-key navigation and a table view. Plain SVG, no chart library. The charts are also exported from @scopesky/ui/data.",
+      "Chart colours: five series colours (Sky Blue, Coral, Green, Violet, Amber) and a coral-to-blue diverging scale as --chart-* tokens, with their own dark-mode steps. See Foundations › Chart colours.",
+      "BarChart is redrawn to match: rounded 20px bars, a hover band and an optional change line (showChange). title replaces label, which still works. Series now default to the chart colours instead of the old blue-first set.",
+      "Modal is now a calm glass prompt: an icon badge (icon, tone), a smaller close button, no footer divider and 36px buttons with 14px labels. Widths are 400 / 480 / 680px. The secondary button is quiet (ghost). New inline prop for previews.",
+      "New ModalButton (primary, secondary, danger, ghost; 32 or 36px) for custom modal footers.",
+      "New glass tokens (--glass, --glass-strong, --glass-border, --glass-scrim, --glass-shadow) for cards and prompts.",
+      "New Dashboard pattern with every chart, light and dark, and the modal opening over it.",
+      "Fix: OverflowMenu and MenuButton menus open in a layer above the page, so a table row menu is no longer cut off by the table or hidden under it. Near the bottom of the window they open upward, and they keep the theme and direction (RTL) of where they were opened.",
+    ],
+  },
+  {
     version: "4.2.0",
     date: "7 December 2026",
     notes: [
