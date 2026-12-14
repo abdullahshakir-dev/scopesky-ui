@@ -5698,5 +5698,1410 @@
    "required": false,
    "description": ""
   }
+ ],
+ "SearchDropdown": [
+  {
+   "name": "items",
+   "type": "readonly SearchResult[]",
+   "default": "",
+   "required": true,
+   "description": "Everything that can be found. Filtered by title and meta as the user types (see `filter`)."
+  },
+  {
+   "name": "groups",
+   "type": "readonly { value: string; label: ReactNode; }[]",
+   "default": "",
+   "required": false,
+   "description": "Headings for the groups, in the order they are shown. Without it, results are one list."
+  },
+  {
+   "name": "recent",
+   "type": "readonly string[]",
+   "default": "[]",
+   "required": false,
+   "description": "Recent searches, shown while the field is empty."
+  },
+  {
+   "name": "onRecentClear",
+   "type": "(() => void)",
+   "default": "",
+   "required": false,
+   "description": "Shows a Clear button on the recent searches."
+  },
+  {
+   "name": "suggestions",
+   "type": "readonly SearchResult[]",
+   "default": "[]",
+   "required": false,
+   "description": "Shown under the recent searches while the field is empty."
+  },
+  {
+   "name": "query",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "defaultQuery",
+   "type": "string",
+   "default": "\"\"",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onQueryChange",
+   "type": "((query: string) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onSelect",
+   "type": "((item: SearchResult) => void)",
+   "default": "",
+   "required": false,
+   "description": "A result was picked."
+  },
+  {
+   "name": "onSearch",
+   "type": "((query: string) => void)",
+   "default": "",
+   "required": false,
+   "description": "Enter with nothing highlighted, or \"Show all results\"."
+  },
+  {
+   "name": "filter",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Set to false when you filter `items` yourself (for example on the server)."
+  },
+  {
+   "name": "maxPerGroup",
+   "type": "number",
+   "default": "3",
+   "required": false,
+   "description": "Results shown per group before \"Show all results\"."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Accessible name and placeholder."
+  },
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'md' | 'lg'",
+   "default": "\"md\"",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "shortcut",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Pressing \"/\" anywhere on the page focuses the field."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "id",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "SearchableDropdown": [
+  {
+   "name": "options",
+   "type": "readonly (string | SearchableOption)[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "label",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "searchPlaceholder",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Placeholder of the search field inside the list."
+  },
+  {
+   "name": "helper",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "invalid",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "hideLabel",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "clearable",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Shows a clear button in the field while something is chosen. Defaults to true."
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'md' | 'lg'",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "groupIcon",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Icon shown before each group heading."
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Adds hidden inputs so the value is sent with a plain form submit."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "id",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "multiple",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "value",
+   "type": "string | string[] | null",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "defaultValue",
+   "type": "string | string[] | null",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onValueChange",
+   "type": "((value: string | null) => void) | ((value: string[]) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "DateRangePicker": [
+  {
+   "name": "label",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "helper",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "invalid",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "value",
+   "type": "DateRange | null",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "defaultValue",
+   "type": "DateRange | null",
+   "default": "null",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onValueChange",
+   "type": "((range: DateRange | null) => void)",
+   "default": "",
+   "required": false,
+   "description": "Called on Apply and on Clear."
+  },
+  {
+   "name": "presets",
+   "type": "boolean | readonly DateRangePreset[]",
+   "default": "true",
+   "required": false,
+   "description": "The quick ranges column. true for the standard six, false for none, or your own list."
+  },
+  {
+   "name": "months",
+   "type": "2 | 1",
+   "default": "2",
+   "required": false,
+   "description": "Months side by side. One on narrow screens either way."
+  },
+  {
+   "name": "size",
+   "type": "'sm' | 'md' | 'lg'",
+   "default": "\"md\"",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "formatDate",
+   "type": "((date: Date) => string)",
+   "default": "toISODate",
+   "required": false,
+   "description": "How a date is written. Defaults to yyyy-mm-dd."
+  },
+  {
+   "name": "min",
+   "type": "Date",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "max",
+   "type": "Date",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Adds two hidden inputs, `${name}From` and `${name}To`, as yyyy-mm-dd."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "hideLabel",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "id",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "UndoToast": [
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "title",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": "What happened: \"Minute deleted\"."
+  },
+  {
+   "name": "onOpenChange",
+   "type": "((open: boolean) => void)",
+   "default": "",
+   "required": false,
+   "description": "Called with false when the toast goes: after Undo, after the time runs out, or on close."
+  },
+  {
+   "name": "text",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Which item: a reference or a name."
+  },
+  {
+   "name": "seconds",
+   "type": "number",
+   "default": "5",
+   "required": false,
+   "description": "How long Undo is available. Hover or focus pauses the count."
+  },
+  {
+   "name": "actionText",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onUndo",
+   "type": "(() => void)",
+   "default": "",
+   "required": false,
+   "description": "Bring the item back."
+  },
+  {
+   "name": "onCommit",
+   "type": "(() => void)",
+   "default": "",
+   "required": false,
+   "description": "The time ran out or the toast was closed: make the change final."
+  },
+  {
+   "name": "inline",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Renders in place instead of fixed to the corner of the window."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "DeletePrompt": [
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "onOpenChange",
+   "type": "(open: boolean) => void",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "onDelete",
+   "type": "() => void",
+   "default": "",
+   "required": true,
+   "description": "Delete was pressed. The prompt closes itself."
+  },
+  {
+   "name": "count",
+   "type": "number",
+   "default": "1",
+   "required": false,
+   "description": "How many items go. The heading says the count with the right noun form."
+  },
+  {
+   "name": "noun",
+   "type": "NounForms",
+   "default": "",
+   "required": false,
+   "description": "The noun in each form a count needs, such as { one: \"minute\", other: \"minutes\" }."
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "For a single item: its reference or name, quoted in the heading."
+  },
+  {
+   "name": "heading",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Replaces the generated heading."
+  },
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "An extra sentence before the undo note: what else happens."
+  },
+  {
+   "name": "undoSeconds",
+   "type": "number | false",
+   "default": "5",
+   "required": false,
+   "description": "Adds \"You can undo within 5 seconds\". false leaves it out."
+  },
+  {
+   "name": "deleteText",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "ReasonDialog": [
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "onOpenChange",
+   "type": "(open: boolean) => void",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "heading",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "fieldLabel",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "confirmText",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "onSubmit",
+   "type": "(note: string) => void",
+   "default": "",
+   "required": true,
+   "description": "Called with the note. The dialog closes itself."
+  },
+  {
+   "name": "label",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A small line above the heading, such as the record's reference."
+  },
+  {
+   "name": "noticeTitle",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "What will happen, in a note above the field."
+  },
+  {
+   "name": "notice",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "tone",
+   "type": "'info' | 'warning'",
+   "default": "\"info\"",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "helper",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "The note must be written before the action runs. Defaults to true."
+  },
+  {
+   "name": "maxLength",
+   "type": "number",
+   "default": "300",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "cancelText",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "CheckboxGroup": [
+  {
+   "name": "legend",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": "The group's title. With selectAll it is also the parent checkbox's label."
+  },
+  {
+   "name": "options",
+   "type": "readonly SelectOption[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "value",
+   "type": "string[]",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "defaultValue",
+   "type": "string[]",
+   "default": "NONE",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onValueChange",
+   "type": "((value: string[]) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "columns",
+   "type": "2 | 1 | 3",
+   "default": "2",
+   "required": false,
+   "description": "Columns of options on wide screens. One column under 560px."
+  },
+  {
+   "name": "counter",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "The \"chosen / total\" counter."
+  },
+  {
+   "name": "selectAll",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "A parent checkbox that selects or clears the whole group."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Adds hidden inputs so the value is sent with a plain form submit."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "OptionCards": [
+  {
+   "name": "options",
+   "type": "readonly OptionCardItem[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "",
+   "required": true,
+   "description": "What the choice is about, for screen readers (\"Letter direction\")."
+  },
+  {
+   "name": "columns",
+   "type": "2 | 1 | 3",
+   "default": "",
+   "required": false,
+   "description": "Cards per row. Defaults to the number of options, up to 3. One column under 520px."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "multiple",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "value",
+   "type": "string | string[] | null",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "defaultValue",
+   "type": "string | string[] | null",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onValueChange",
+   "type": "((value: string | null) => void) | ((value: string[]) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "PageHeader": [
+  {
+   "name": "title",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "description",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "One line under the title."
+  },
+  {
+   "name": "breadcrumb",
+   "type": "readonly BreadcrumbItem[]",
+   "default": "",
+   "required": false,
+   "description": "The trail above the title. Only for pages nested inside another page."
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "The page's main actions: the main one as a primary Button."
+  },
+  {
+   "name": "level",
+   "type": "2 | 1",
+   "default": "1",
+   "required": false,
+   "description": "Heading level. Defaults to 1: one page header per page."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "BatchBar": [
+  {
+   "name": "count",
+   "type": "number",
+   "default": "",
+   "required": true,
+   "description": "Rows selected. At 0 the bar dims and its buttons turn off (or it hides, with hideWhenEmpty)."
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Buttons for the whole selection: Export, Delete … Use size=\"sm\"."
+  },
+  {
+   "name": "onClear",
+   "type": "(() => void)",
+   "default": "",
+   "required": false,
+   "description": "Clears the selection. Shows a Cancel button."
+  },
+  {
+   "name": "clearText",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "label",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Replaces the \"3 rows selected\" text."
+  },
+  {
+   "name": "hideWhenEmpty",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "StatCard": [
+  {
+   "name": "label",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "value",
+   "type": "string | number",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "icon",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "note",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A short line under the number: \"+2 this month\"."
+  },
+  {
+   "name": "trend",
+   "type": "'up' | 'down' | 'neutral'",
+   "default": "\"neutral\"",
+   "required": false,
+   "description": "Colours the note: up is green."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Makes the card a link to the records behind the number."
+  },
+  {
+   "name": "onClick",
+   "type": "(() => void)",
+   "default": "",
+   "required": false,
+   "description": "Makes the card a button."
+  },
+  {
+   "name": "animate",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Count the number up when the card appears. Numbers only. Defaults to true."
+  },
+  {
+   "name": "delay",
+   "type": "number",
+   "default": "0",
+   "required": false,
+   "description": "Wait before counting, in ms: stagger cards by about 90."
+  },
+  {
+   "name": "format",
+   "type": "((value: number) => string)",
+   "default": "(n) => Math.round(n).toLocaleString()",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "StatGrid": [
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "ExpandableTable": [
+  {
+   "name": "columns",
+   "type": "readonly ExpandableTableColumn<T>[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "rows",
+   "type": "readonly T[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "getRowId",
+   "type": "(row: T, index: number) => string",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "details",
+   "type": "(row: T) => ReactNode",
+   "default": "",
+   "required": true,
+   "description": "What opens under a row."
+  },
+  {
+   "name": "rowLabel",
+   "type": "((row: T) => string)",
+   "default": "",
+   "required": false,
+   "description": "The toggle's accessible name: usually the row's name."
+  },
+  {
+   "name": "actions",
+   "type": "((row: T) => ReactNode)",
+   "default": "",
+   "required": false,
+   "description": "Buttons at the end of each row. Clicks here don't open the row."
+  },
+  {
+   "name": "expanded",
+   "type": "string[]",
+   "default": "",
+   "required": false,
+   "description": "Ids of the open rows. Several can be open."
+  },
+  {
+   "name": "defaultExpanded",
+   "type": "string[]",
+   "default": "NONE",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onExpandedChange",
+   "type": "((ids: string[]) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "zebra",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Alternate row tint; a row and its open panel share one."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Accessible name of the table."
+  },
+  {
+   "name": "actionsHeader",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Header of the actions column."
+  },
+  {
+   "name": "empty",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Shown when there are no rows."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "ExpandableItem": [
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "icon",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "meta",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "actions",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "ExportDialog": [
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "onOpenChange",
+   "type": "(open: boolean) => void",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "groups",
+   "type": "readonly ExportColumnGroup[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "onExport",
+   "type": "(choice: { format: string; columns: string[]; }) => void",
+   "default": "",
+   "required": true,
+   "description": "Called with the format and the chosen columns. The dialog closes itself."
+  },
+  {
+   "name": "heading",
+   "type": "ReactNode | ((format: string) => ReactNode)",
+   "default": "",
+   "required": false,
+   "description": "A heading, or one per format: (format) => \"Export minutes to Excel\"."
+  },
+  {
+   "name": "label",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A small line above the heading."
+  },
+  {
+   "name": "formats",
+   "type": "readonly ExportFormat[]",
+   "default": "",
+   "required": false,
+   "description": "Defaults to PDF report and Excel."
+  },
+  {
+   "name": "format",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "defaultFormat",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onFormatChange",
+   "type": "((format: string) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "total",
+   "type": "number",
+   "default": "",
+   "required": false,
+   "description": "Records matching the current filter. Adds a note that all of them are exported."
+  }
+ ],
+ "Timeline": [
+  {
+   "name": "entries",
+   "type": "readonly TimelineEntry[]",
+   "default": "",
+   "required": true,
+   "description": "Newest first."
+  },
+  {
+   "name": "order",
+   "type": "'newest' | 'oldest'",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "defaultOrder",
+   "type": "'newest' | 'oldest'",
+   "default": "\"newest\"",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onOrderChange",
+   "type": "((order: 'newest' | 'oldest') => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "sortable",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "Shows the \"Newest first / Oldest first\" button."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Accessible name of the list."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "SettingsList": [
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "SettingsRow": [
+  {
+   "name": "title",
+   "type": "ReactNode",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "description",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "A line explaining the setting."
+  },
+  {
+   "name": "value",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "The current value, shown before the control (for a button that edits it)."
+  },
+  {
+   "name": "children",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "One control: a Toggle (saves at once), a Button that opens a dialog, or a Select."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "CustomFieldFilters": [
+  {
+   "name": "types",
+   "type": "readonly CustomFieldType[]",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "typeLabel",
+   "type": "ReactNode",
+   "default": "",
+   "required": false,
+   "description": "Label of the type select."
+  },
+  {
+   "name": "allTypesLabel",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "value",
+   "type": "CustomFieldFilterValue",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "defaultValue",
+   "type": "CustomFieldFilterValue",
+   "default": "NO_FILTER",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "onValueChange",
+   "type": "((value: CustomFieldFilterValue) => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "showApplied",
+   "type": "boolean",
+   "default": "true",
+   "required": false,
+   "description": "The applied filters line under the inputs. Defaults to true."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "ReferenceChip": [
+  {
+   "name": "value",
+   "type": "string",
+   "default": "",
+   "required": true,
+   "description": "The reference number. Always shown left to right, even in Arabic."
+  },
+  {
+   "name": "copy",
+   "type": "boolean",
+   "default": "",
+   "required": false,
+   "description": "Clicking copies the number; the icon turns into a check for a moment."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": "Opens the record."
+  },
+  {
+   "name": "onClick",
+   "type": "(() => void)",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "variant",
+   "type": "'code' | 'reference'",
+   "default": "\"reference\"",
+   "required": false,
+   "description": "reference: a bordered chip. code: a small monospace tag for codes like \"device_handover\"."
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
  ]
 }

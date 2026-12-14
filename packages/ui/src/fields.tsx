@@ -112,14 +112,16 @@ export function FieldShell({ id, label, helper, invalid, warn, disabled, counter
   );
 }
 
-const fieldBox = (invalid?: boolean, warn?: boolean) =>
+/** The bordered box every field draws (background, border, focus line). For building your own fields. */
+export const fieldBox = (invalid?: boolean, warn?: boolean) =>
   cn(
     "field-line relative flex w-full items-center rounded-box border bg-field text-sm text-ink transition-[background-color,border-color] duration-[110ms] ease-standard hover:bg-field-hover focus-within:bg-bg",
     "[&_input:focus-visible]:outline-none [&_textarea:focus-visible]:outline-none",
     invalid ? "field-invalid border-danger-border" : warn ? "border-warning-strong" : "border-field-border",
   );
 
-const inputCls =
+/** The bare <input> inside a fieldBox. */
+export const inputCls =
   "h-full w-full min-w-0 bg-transparent px-3 text-sm text-ink placeholder:text-placeholder focus:outline-none disabled:cursor-not-allowed";
 
 const describedBy = (id: string, ...msgs: unknown[]) => (msgs.some(Boolean) ? `${id}-msg` : undefined);

@@ -130,6 +130,10 @@ import { governorates, metricLabels, metricMatrix, subscribers, survey, tb, tick
 import { AlertDialog, AspectRatio, Collapsible, Drawer, HoverCard, Resizable, ScrollArea, Separator, Sheet } from "@scopesky/ui/overlays";
 import { Bubble, Marker, Message, MessageScroller, Trace, Typing, type TraceStep } from "@scopesky/ui/conversation";
 import { cn } from "@scopesky/ui/utils";
+import { Building2, ClipboardList, Clock } from "@scopesky/ui/icons";
+import { CustomFieldFilters, DateRangePicker, OptionCards, PageHeader, SearchDropdown, SearchableDropdown, SettingsList, SettingsRow, StatCard, StatGrid, Timeline, ReferenceChip } from "@scopesky/ui/workflow";
+import { changeLog, letterDirections, minuteTypes, offices, recentSearches, reviewLog, searchGroups, searchItems } from "./workflow-data";
+import { BatchBarDemo, CheckboxGroupDemo, DeletePromptDemo, ExpandableTableDemo, ExportDialogDemo, ReasonDialogDemo, UndoToastDemo } from "./workflow-demos";
 
 export type Control =
   | { name: string; type: "select"; options: string[]; default: string }
@@ -2840,6 +2844,351 @@ export const demos: Record<string, Demo> = {
       { name: "autoCollapse", type: "boolean", default: true, label: "Collapse when done" },
     ],
     render: (v, { t }) => <TraceDemo key={`${v.fail}${v.autoCollapse}`} t={t} fail={!!v.fail} autoCollapse={!!v.autoCollapse} />,
+  },
+  /* ---------- per-chart pages: the Chart demo with its type fixed ---------- */
+  "line-chart": {
+    controls: [{ name: "tableToggle", type: "boolean", default: true }, { name: "footer", type: "boolean", default: false }],
+    render: (v, ctx) => demos.chart.render({ ...v, type: "line" }, ctx),
+    layout: "stretch",
+  },
+  "donut-chart": {
+    controls: [{ name: "tableToggle", type: "boolean", default: true }, { name: "footer", type: "boolean", default: false }],
+    render: (v, ctx) => demos.chart.render({ ...v, type: "donut" }, ctx),
+    layout: "stretch",
+  },
+  "bar-chart": {
+    controls: [{ name: "tableToggle", type: "boolean", default: true }, { name: "footer", type: "boolean", default: false }],
+    render: (v, ctx) => demos.chart.render({ ...v, type: "bars" }, ctx),
+    layout: "stretch",
+  },
+  "bar-list": {
+    controls: [{ name: "tableToggle", type: "boolean", default: true }, { name: "footer", type: "boolean", default: false }],
+    render: (v, ctx) => demos.chart.render({ ...v, type: "bar list" }, ctx),
+    layout: "stretch",
+  },
+  "scatter-chart": {
+    controls: [{ name: "tableToggle", type: "boolean", default: true }, { name: "footer", type: "boolean", default: false }],
+    render: (v, ctx) => demos.chart.render({ ...v, type: "scatter" }, ctx),
+    layout: "stretch",
+  },
+  "correlation-matrix": {
+    controls: [{ name: "tableToggle", type: "boolean", default: true }, { name: "footer", type: "boolean", default: false }],
+    render: (v, ctx) => demos.chart.render({ ...v, type: "correlation" }, ctx),
+    layout: "stretch",
+  },
+
+  /* ---------- workflow ---------- */
+  "search-dropdown": {
+    controls: [
+      { name: "grouped", type: "boolean", default: true },
+      { name: "recent", type: "boolean", default: true, label: "Recent searches" },
+      { name: "size", type: "select", options: ["sm", "md", "lg"], default: "md" },
+    ],
+    render: (v, { t }) => (
+      <State name="recent" initial={recentSearches(t)}>
+        {(recent, setRecent) => (
+          <SearchDropdown
+            label={t("Search letters, minutes and pages", "ابحث في الكتب والمحاضر والصفحات")}
+            items={searchItems(t)}
+            groups={v.grouped ? searchGroups(t) : undefined}
+            recent={v.recent ? recent : []}
+            onRecentClear={() => setRecent([])}
+            suggestions={searchItems(t).filter((i) => i.group === "pages")}
+            size={v.size as "md"}
+          />
+        )}
+      </State>
+    ),
+    layout: "start",
+    minH: 440,
+  },
+  "date-range-picker": {
+    controls: [
+      { name: "label", type: "text", default: "Minute date" },
+      { name: "presets", type: "boolean", default: true, label: "Quick ranges" },
+      { name: "months", type: "select", options: ["1", "2"], default: "2" },
+      { name: "size", type: "select", options: ["sm", "md", "lg"], default: "md" },
+    ],
+    render: (v, { t, ar }) => (
+      <DateRangePicker
+        label={ar && v.label === "Minute date" ? "تاريخ المحضر" : (v.label as string)}
+        helper={t("Choose the first and last day.", "اختر أول يوم وآخر يوم.")}
+        presets={!!v.presets}
+        months={+v.months as 1 | 2}
+        size={v.size as "md"}
+      />
+    ),
+    layout: "start",
+    minH: 480,
+  },
+  "dropdown-search": {
+    controls: [
+      { name: "label", type: "text", default: "Office" },
+      { name: "multiple", type: "boolean", default: false },
+      { name: "grouped", type: "boolean", default: true },
+      { name: "descriptions", type: "boolean", default: true },
+      { name: "clearable", type: "boolean", default: true },
+      { name: "size", type: "select", options: ["sm", "md", "lg"], default: "md" },
+      { name: "state", type: "select", options: ["default", "invalid", "disabled"], default: "default" },
+    ],
+    render: (v, { t, ar }) => {
+      const common = {
+        label: ar && v.label === "Office" ? "المكتب" : (v.label as string),
+        options: offices(t, { descriptions: !!v.descriptions, grouped: !!v.grouped }),
+        placeholder: t("Choose an office", "اختر مكتباً"),
+        searchPlaceholder: t("Search offices", "ابحث عن مكتب"),
+        groupIcon: <Building2 />,
+        clearable: !!v.clearable,
+        size: v.size as "md",
+        disabled: v.state === "disabled",
+        invalid: v.state === "invalid" ? t("Choose an office to continue.", "اختر مكتباً للمتابعة.") : undefined,
+        helper: t("Type in the search field to narrow the list.", "اكتب في حقل البحث لتضييق القائمة."),
+        className: "max-w-[380px]",
+      };
+      return v.multiple ? <SearchableDropdown {...common} multiple /> : <SearchableDropdown {...common} />;
+    },
+    layout: "start",
+    minH: 500,
+  },
+  "checkbox-group": {
+    controls: [
+      { name: "groups", type: "select", options: ["1", "2"], default: "2" },
+      { name: "columns", type: "select", options: ["1", "2", "3"], default: "2" },
+      { name: "counter", type: "boolean", default: true },
+      { name: "selectAll", type: "boolean", default: true, label: "Parent checkbox" },
+    ],
+    render: (v, { t }) => <CheckboxGroupDemo t={t} groups={+v.groups} columns={+v.columns as 2} counter={!!v.counter} selectAll={!!v.selectAll} />,
+  },
+  "option-card": {
+    controls: [
+      { name: "options", type: "select", options: ["2", "3"], default: "2" },
+      { name: "selection", type: "select", options: ["single", "multiple"], default: "single" },
+      { name: "icons", type: "boolean", default: true },
+    ],
+    render: (v, { t }) => {
+      const options = letterDirections(t)
+        .slice(0, +v.options)
+        .map((o) => (v.icons ? o : { ...o, icon: undefined }));
+      const label = t("Letter direction", "اتجاه الكتاب");
+      return v.selection === "multiple" ? (
+        <OptionCards multiple label={label} options={options} defaultValue={["in"]} className="max-w-[640px]" />
+      ) : (
+        <OptionCards label={label} options={options} defaultValue="in" className="max-w-[640px]" />
+      );
+    },
+  },
+  "undo-toast": {
+    controls: [
+      { name: "seconds", type: "select", options: ["3", "5", "10"], default: "5" },
+      { name: "title", type: "text", default: "Minute deleted" },
+      { name: "text", type: "text", default: "MIN-2026-000023" },
+    ],
+    render: (v, { t, ar }) => <UndoToastDemo t={t} seconds={+v.seconds} title={ar && v.title === "Minute deleted" ? "حُذف المحضر" : (v.title as string)} text={v.text as string} />,
+  },
+  "batch-bar": {
+    controls: [
+      { name: "actions", type: "select", options: ["delete + export", "delete only", "export only"], default: "delete + export" },
+      { name: "count", type: "select", options: ["0", "1", "2", "5"], default: "2", },
+    ],
+    render: (v, { t }) => <BatchBarDemo key={`${v.count}`} t={t} actions={v.actions as "delete only"} count={+v.count} />,
+    layout: "stretch",
+  },
+  "stat-card": {
+    controls: [
+      { name: "cards", type: "select", options: ["2", "3", "4"], default: "4" },
+      { name: "clickable", type: "boolean", default: true },
+      { name: "trend", type: "boolean", default: true, label: "Notes" },
+    ],
+    render: (v, { t }) => (
+      <State name="opened" initial="">
+        {(opened, setOpened) => {
+          const cards = [
+            { label: t("Total minutes", "إجمالي المحاضر"), value: 14, icon: <ClipboardList />, note: t("+2 this month", "+2 هذا الشهر"), trend: "up" as const },
+            { label: t("This month", "محاضر الشهر الحالي"), value: 2, icon: <Calendar />, note: t("Same as last month", "مثل الشهر الماضي") },
+            { label: t("Unaudited minutes", "المحاضر غير المدققة"), value: 9, icon: <Clock />, note: t("Need review", "تحتاج مراجعة") },
+            { label: t("Active projects", "المشاريع النشطة"), value: 2, icon: <Layers /> },
+          ].slice(0, +v.cards);
+          return (
+            <div className="grid w-full gap-3">
+              <StatGrid>
+                {cards.map((c, i) => (
+                  <StatCard
+                    key={c.label}
+                    label={c.label}
+                    value={c.value}
+                    icon={c.icon}
+                    note={v.trend ? c.note : undefined}
+                    trend={c.trend}
+                    delay={i * 90}
+                    onClick={v.clickable ? () => setOpened(`${t("Opening the filtered list: ", "فتح القائمة المصفّاة: ")}${c.label} (${c.value})`) : undefined}
+                  />
+                ))}
+              </StatGrid>
+              <p className="min-h-5 text-sm text-ink-2" aria-live="polite">
+                {opened}
+              </p>
+            </div>
+          );
+        }}
+      </State>
+    ),
+    layout: "stretch",
+  },
+  "expandable-table": {
+    controls: [
+      { name: "items", type: "select", options: ["extra fields", "locations"], default: "extra fields" },
+      { name: "zebra", type: "boolean", default: true },
+      { name: "startOpen", type: "boolean", default: true, label: "First row open" },
+    ],
+    render: (v, { t }) => <ExpandableTableDemo key={`${v.items}${v.startOpen}`} t={t} items={v.items as "locations"} zebra={!!v.zebra} startOpen={!!v.startOpen} />,
+    layout: "stretch",
+  },
+  timeline: {
+    controls: [
+      { name: "variant", type: "select", options: ["review log", "change log"], default: "review log" },
+      { name: "newestFirst", type: "boolean", default: true },
+      { name: "sortable", type: "boolean", default: true },
+    ],
+    render: (v, { t }) => (
+      <Timeline
+        key={`${v.newestFirst}`}
+        className="max-w-[640px]"
+        label={t("Minute history", "سجل المحضر")}
+        entries={v.variant === "change log" ? changeLog(t) : reviewLog(t)}
+        defaultOrder={v.newestFirst ? "newest" : "oldest"}
+        sortable={!!v.sortable}
+      />
+    ),
+  },
+  "settings-row": {
+    controls: [
+      { name: "control", type: "select", options: ["toggle", "button", "select"], default: "toggle" },
+      { name: "rows", type: "select", options: ["1", "2", "3"], default: "3" },
+    ],
+    render: (v, { t }) => {
+      const rows = [
+        { title: t("New letters needing a reply", "كتب جديدة تتطلب رداً"), description: t("A notice when a letter needing a reply arrives.", "إشعار عند وصول كتاب يتطلب رداً."), on: true },
+        { title: t("Minutes waiting for audit", "محاضر بانتظار التدقيق"), description: t("A notice when a minute is sent for audit.", "إشعار عند إرسال محضر للتدقيق."), on: true },
+        { title: t("Weekly email summary", "ملخص أسبوعي بالبريد"), description: t("A summary every Sunday morning.", "ملخص كل أحد صباحاً."), on: false },
+      ].slice(0, +v.rows);
+      return (
+        <SettingsList label={t("Notifications", "الإشعارات")} className="max-w-[640px]">
+          {rows.map((r) => (
+            <SettingsRow key={r.title} title={r.title} description={r.description} value={v.control === "button" ? "ahmed@scopesky.iq" : undefined}>
+              {v.control === "toggle" ? (
+                <Toggle label={r.title} hideLabel layout="inline" defaultChecked={r.on} />
+              ) : v.control === "button" ? (
+                <Button kind="tertiary" size="sm" icon={<Pencil />}>
+                  {t("Edit", "تعديل")}
+                </Button>
+              ) : (
+                <Select label={r.title} hideLabel className="w-40" options={[t("Immediately", "فوراً"), t("Daily", "يومياً"), t("Weekly", "أسبوعياً")]} />
+              )}
+            </SettingsRow>
+          ))}
+        </SettingsList>
+      );
+    },
+  },
+  "custom-field-filters": {
+    controls: [{ name: "startType", type: "select", options: ["none", "equipment", "meeting"], default: "equipment" }],
+    render: (v, { t }) => (
+      <CustomFieldFilters
+        key={v.startType as string}
+        className="max-w-[760px]"
+        typeLabel={t("Minute type", "نوع المحضر")}
+        types={minuteTypes(t)}
+        defaultValue={{ type: v.startType === "none" ? null : (v.startType as string), fields: {} }}
+      />
+    ),
+    layout: "stretch",
+  },
+  "reference-chip": {
+    controls: [
+      { name: "behavior", type: "select", options: ["open record", "copy"], default: "open record" },
+      { name: "variant", type: "select", options: ["reference", "code"], default: "reference" },
+    ],
+    render: (v, { t }) => (
+      <State name="opened" initial="">
+        {(opened, setOpened) => (
+          <div className="grid gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              {(v.variant === "code" ? ["equipment", "shared", "meeting", "device_handover"] : ["IN-2026-001184", "OUT-2026-000932", "MIN-2026-000024"]).map((r) =>
+                v.variant === "code" ? (
+                  <ReferenceChip key={r} variant="code" value={r} />
+                ) : v.behavior === "copy" ? (
+                  <ReferenceChip key={r} value={r} copy />
+                ) : (
+                  <ReferenceChip key={r} value={r} onClick={() => setOpened(`${t("Opening ", "فتح ")}${r}`)} />
+                ),
+              )}
+            </div>
+            <p className="min-h-5 text-sm text-ink-2" aria-live="polite">
+              {opened}
+            </p>
+          </div>
+        )}
+      </State>
+    ),
+  },
+  "page-header": {
+    controls: [
+      { name: "title", type: "text", default: "Minutes" },
+      { name: "description", type: "text", default: "Opening, equipment and meeting minutes for projects." },
+      { name: "breadcrumb", type: "boolean", default: false, label: "Nested page (breadcrumb)" },
+      { name: "actions", type: "select", options: ["none", "one", "three"], default: "three" },
+    ],
+    render: (v, { t, ar }) => (
+      <PageHeader
+        title={ar && v.title === "Minutes" ? "المحاضر" : (v.title as string)}
+        description={ar && String(v.description).startsWith("Opening, equipment") ? "محاضر الافتتاح والتجهيز والاجتماعات الخاصة بالمشاريع." : (v.description as string) || undefined}
+        breadcrumb={v.breadcrumb ? [{ label: t("Minutes", "المحاضر"), href: "#" }, "MIN-2026-000028"] : undefined}
+        actions={
+          v.actions === "none" ? undefined : (
+            <>
+              <Button size="md" icon={<Plus />}>
+                {t("New minute", "محضر جديد")}
+              </Button>
+              {v.actions === "three" && (
+                <>
+                  <Button kind="tertiary" size="md" icon={<FileText />}>
+                    {t("PDF report", "تقرير PDF")}
+                  </Button>
+                  <Button kind="tertiary" size="md" icon={<Download />}>
+                    {t("Export Excel", "تصدير Excel")}
+                  </Button>
+                </>
+              )}
+            </>
+          )
+        }
+      />
+    ),
+    layout: "stretch",
+  },
+  "reason-dialog": {
+    controls: [
+      { name: "required", type: "boolean", default: true },
+      { name: "maxLength", type: "select", options: ["150", "300", "500"], default: "300" },
+      { name: "tone", type: "select", options: ["info", "warning"], default: "info" },
+    ],
+    render: (v, { t }) => <ReasonDialogDemo t={t} required={!!v.required} maxLength={+v.maxLength} tone={v.tone as "info"} />,
+  },
+  "delete-prompt": {
+    controls: [
+      { name: "kind", type: "select", options: ["minute", "letter", "user", "tag"], default: "minute" },
+      { name: "count", type: "select", options: ["1", "2", "5", "12"], default: "1" },
+      { name: "extraNote", type: "boolean", default: false, label: "Side-effect sentence" },
+    ],
+    render: (v, { t }) => <DeletePromptDemo t={t} kind={v.kind as "minute"} count={+v.count} extraNote={!!v.extraNote} />,
+  },
+  "export-dialog": {
+    controls: [
+      { name: "format", type: "select", options: ["pdf", "excel"], default: "pdf" },
+      { name: "dynamic", type: "boolean", default: true, label: "Dynamic fields" },
+      { name: "total", type: "text", default: "14", label: "Matching records" },
+    ],
+    render: (v, { t }) => <ExportDialogDemo key={v.format as string} t={t} format={v.format as string} dynamic={!!v.dynamic} total={Number(v.total) || 0} />,
   },
 };
 

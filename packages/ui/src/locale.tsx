@@ -163,7 +163,80 @@ export interface Messages {
   sent: string;
   read: string;
   stepsDone: (done: number, total: number) => string;
+
+  /* workflow */
+  recentSearches: string;
+  suggested: string;
+  showAllResults: (count: number) => string;
+  noResultsTitle: (query: string) => string;
+  noResultsHint: string;
+  searchList: string;
+  resultsCount: (count: number) => string;
+  optionsCount: (count: number) => string;
+  selectAll: string;
+  selectAllResults: string;
+  clearThese: string;
+  rangePlaceholder: string;
+  quickRanges: string;
+  rangePresets: { today: string; last7: string; last30: string; thisMonth: string; lastMonth: string; thisYear: string };
+  pickFirstDay: string;
+  rangeDays: (days: number) => string;
+  rangeText: (from: string, to: string) => string;
+  clearPeriod: string;
+  undo: string;
+  /** Screen-reader note on an undo toast: "Undo is available for 5 seconds". */
+  undoFor: (seconds: number) => string;
+  rowsSelected: (count: number) => string;
+  batchActions: string;
+  newestFirst: string;
+  oldestFirst: string;
+  activity: string;
+  changedFrom: string;
+  changedTo: string;
+  reasonRequired: string;
+  /** "Delete 3 minutes?", from the counted noun. */
+  deleteHeading: (what: string) => string;
+  /** "Delete minute “MIN-2026-000023”?" */
+  deleteNamed: (noun: string, name: string) => string;
+  undoWithin: (seconds: number) => string;
+  deletedNotice: (what: string) => string;
+  itemNoun: NounForms;
+  exportHeading: string;
+  fileType: string;
+  exportScope: (count: number) => string;
+  exportColumns: (count: number) => string;
+  customFieldFilters: string;
+  chooseTypeHint: string;
+  noCustomFields: string;
+  allTypes: string;
+  type: string;
+  none: string;
+  filtersCount: (count: number) => string;
+  copyValue: (value: string) => string;
 }
+
+/**
+ * A noun in every form a count needs. English uses one and other. Arabic also uses
+ * two (the dual, said without the number), few (3–10) and many (11 and over).
+ */
+export interface NounForms {
+  one: string;
+  other: string;
+  two?: string;
+  few?: string;
+  many?: string;
+}
+
+/** "minute", "2 minutes"; in Arabic "محضر", "محضرين", "5 محاضر", "12 محضراً". */
+export function countNoun(n: number, forms: NounForms): string {
+  if (n === 1) return forms.one;
+  if (n === 2 && forms.two) return forms.two;
+  return `${n} ${(n <= 10 ? forms.few : forms.many) ?? forms.other}`;
+}
+
+/** Arabic counted words: 1, 2, 3–10, 11+. */
+const arCount = (n: number, one: string, two: string, few: string, many: string) =>
+  n === 1 ? one : n === 2 ? two : `${n} ${n <= 10 ? few : many}`;
 
 const fmtBytes = (n: number) => (n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)} MB` : `${Math.round(n / 1000)} KB`);
 export { fmtBytes as formatBytes };
@@ -312,6 +385,52 @@ export const enMessages: Messages = {
   sent: "Sent",
   read: "Read",
   stepsDone: (d, n) => `Checked ${d} of ${n} steps`,
+
+  recentSearches: "Recent searches",
+  suggested: "Suggested",
+  showAllResults: (n) => `Show all results (${n})`,
+  noResultsTitle: (q) => `No results for “${q}”`,
+  noResultsHint: "Check the spelling or try another word.",
+  searchList: "Search the list",
+  resultsCount: (n) => `${n} result${n === 1 ? "" : "s"}`,
+  optionsCount: (n) => `${n} option${n === 1 ? "" : "s"}`,
+  selectAll: "Select all",
+  selectAllResults: "Select all results",
+  clearThese: "Clear these",
+  rangePlaceholder: "Choose a period",
+  quickRanges: "Quick ranges",
+  rangePresets: { today: "Today", last7: "Last 7 days", last30: "Last 30 days", thisMonth: "This month", lastMonth: "Last month", thisYear: "This year" },
+  pickFirstDay: "Pick the first day",
+  rangeDays: (n) => `${n} day${n === 1 ? "" : "s"}`,
+  rangeText: (a, b) => `${a} → ${b}`,
+  clearPeriod: "Clear period",
+  undo: "Undo",
+  undoFor: (s) => `Undo is available for ${s} second${s === 1 ? "" : "s"}`,
+  rowsSelected: (n) => (n === 0 ? "No rows selected" : `${n} row${n === 1 ? "" : "s"} selected`),
+  batchActions: "Actions for selected rows",
+  newestFirst: "Newest first",
+  oldestFirst: "Oldest first",
+  activity: "Activity",
+  changedFrom: "from",
+  changedTo: "to",
+  reasonRequired: "Write the note before continuing.",
+  deleteHeading: (w) => `Delete ${w}?`,
+  deleteNamed: (noun, name) => `Delete ${noun} “${name}”?`,
+  undoWithin: (s) => `You can undo within ${s} second${s === 1 ? "" : "s"} after deleting.`,
+  deletedNotice: (w) => `${w[0].toUpperCase()}${w.slice(1)} deleted`,
+  itemNoun: { one: "item", other: "items" },
+  exportHeading: "Export",
+  fileType: "File type",
+  exportScope: (n) => `Every record matching the current filter will be exported (${n}), not only the visible page.`,
+  exportColumns: (n) => (n ? `Export (${n} column${n === 1 ? "" : "s"})` : "Export"),
+  customFieldFilters: "Custom field filters",
+  chooseTypeHint: "Choose a type to see its fields.",
+  noCustomFields: "This type has no custom fields.",
+  allTypes: "All types",
+  type: "Type",
+  none: "None",
+  filtersCount: (n) => `${n} filter${n === 1 ? "" : "s"}`,
+  copyValue: (v) => `Copy ${v}`,
 };
 
 export const arMessages: Messages = {
@@ -458,6 +577,52 @@ export const arMessages: Messages = {
   sent: "أُرسلت",
   read: "قُرئت",
   stepsDone: (d, n) => `تم فحص ${d} من ${n} خطوات`,
+
+  recentSearches: "عمليات البحث الأخيرة",
+  suggested: "اقتراحات",
+  showAllResults: (n) => `عرض كل النتائج (${n})`,
+  noResultsTitle: (q) => `لا توجد نتائج لـ «${q}»`,
+  noResultsHint: "تحقق من الإملاء أو جرّب كلمة أخرى.",
+  searchList: "ابحث في القائمة",
+  resultsCount: (n) => `${n} نتيجة`,
+  optionsCount: (n) => `${n} خيار`,
+  selectAll: "تحديد الكل",
+  selectAllResults: "تحديد كل النتائج",
+  clearThese: "مسح هذه",
+  rangePlaceholder: "اختر الفترة",
+  quickRanges: "فترات سريعة",
+  rangePresets: { today: "اليوم", last7: "آخر 7 أيام", last30: "آخر 30 يوماً", thisMonth: "هذا الشهر", lastMonth: "الشهر الماضي", thisYear: "هذه السنة" },
+  pickFirstDay: "اختر اليوم الأول",
+  rangeDays: (n) => arCount(n, "يوم واحد", "يومان", "أيام", "يوماً"),
+  rangeText: (a, b) => `من ${a} إلى ${b}`,
+  clearPeriod: "مسح الفترة",
+  undo: "تراجع",
+  undoFor: (s) => `التراجع متاح لمدة ${arCount(s, "ثانية واحدة", "ثانيتين", "ثوانٍ", "ثانية")}`,
+  rowsSelected: (n) => (n === 0 ? "لا توجد صفوف محددة" : arCount(n, "صف واحد محدد", "صفّان محددان", "صفوف محددة", "صفاً محدداً")),
+  batchActions: "إجراءات الصفوف المحددة",
+  newestFirst: "الأحدث أولاً",
+  oldestFirst: "الأقدم أولاً",
+  activity: "السجل",
+  changedFrom: "من",
+  changedTo: "إلى",
+  reasonRequired: "اكتب الملاحظة قبل المتابعة.",
+  deleteHeading: (w) => `حذف ${w}؟`,
+  deleteNamed: (noun, name) => `حذف ${noun} «${name}»؟`,
+  undoWithin: (s) => `يمكنك التراجع خلال ${arCount(s, "ثانية واحدة", "ثانيتين", "ثوانٍ", "ثانية")} بعد الحذف.`,
+  deletedNotice: (w) => `تم حذف ${w}`,
+  itemNoun: { one: "عنصر", two: "عنصرين", few: "عناصر", many: "عنصراً", other: "عناصر" },
+  exportHeading: "تصدير",
+  fileType: "صيغة الملف",
+  exportScope: (n) => `سيتم تصدير جميع السجلات المطابقة للفلتر الحالي (${n})، وليس الصفحة الظاهرة فقط.`,
+  exportColumns: (n) => (n ? `تصدير (${arCount(n, "عمود واحد", "عمودان", "أعمدة", "عموداً")})` : "تصدير"),
+  customFieldFilters: "فلاتر الحقول المخصصة",
+  chooseTypeHint: "اختر النوع لتظهر حقوله المخصصة.",
+  noCustomFields: "هذا النوع بلا حقول مخصصة.",
+  allTypes: "كل الأنواع",
+  type: "النوع",
+  none: "لا شيء",
+  filtersCount: (n) => (n === 0 ? "لا فلاتر" : arCount(n, "فلتر واحد", "فلتران", "فلاتر", "فلتراً")),
+  copyValue: (v) => `نسخ ${v}`,
 };
 
 const MessagesContext = createContext<Messages>(enMessages);

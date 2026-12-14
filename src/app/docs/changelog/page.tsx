@@ -5,6 +5,16 @@ export const metadata: Metadata = { title: "Changelog" };
 
 const releases = [
   {
+    version: "4.4.0",
+    date: "14 December 2026",
+    notes: [
+      "New workflow module (@scopesky/ui/workflow) with the record-management parts from the DMS boards: SearchDropdown (grouped results, recent searches, / shortcut), SearchableDropdown (a select with a search bar inside, single or multiple with Apply), DateRangePicker (quick ranges and two months), UndoToast (countdown bar that pauses on hover or focus), DeletePrompt, ReasonDialog, ExportDialog, BatchBar, StatCard and StatGrid, ExpandableTable and ExpandableItem, CheckboxGroup, OptionCards, PageHeader, Timeline, SettingsList and SettingsRow, CustomFieldFilters and ReferenceChip. All are also exported from @scopesky/ui.",
+      "Locale: the new components’ text in English and Arabic, and countNoun with NounForms, so headings like “Delete 3 minutes?” use the Arabic dual and plural forms.",
+      "fieldBox and inputCls are exported from @scopesky/ui/fields for building your own fields. New animate-shake utility.",
+      "Docs: a Charts group with a page for each chart (line, donut, bar, bar list, scatter, correlation matrix); a page and live demo for each workflow component; and a Records workflow pattern that puts them together, in English and Arabic.",
+    ],
+  },
+  {
     version: "4.3.0",
     date: "13 December 2026",
     notes: [

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PageHeader, PagerLinks } from "@/components/docs/doc-parts";
 import { DataViewPattern, EmptyStatesPattern, RequestFormPattern, SignInPattern } from "@/components/docs/patterns";
 import { DashboardPattern } from "@/components/docs/charts-showcase";
+import { RecordsWorkflowPattern } from "@/components/docs/workflow-showcase";
 import { patterns } from "@/lib/registry";
 
 const views = {
@@ -11,6 +12,10 @@ const views = {
   "data-view": { Comp: DataViewPattern, uses: ["Tabs", "Data table", "Tag", "Pagination", "Sheet", "Empty"] },
   "request-form": { Comp: RequestFormPattern, uses: ["Progress indicator", "Form group", "Text input", "Dropdown", "Text area", "File uploader"] },
   dashboard: { Comp: DashboardPattern, uses: ["Chart", "Modal", "Overflow menu", "Text input"] },
+  "records-workflow": {
+    Comp: RecordsWorkflowPattern,
+    uses: ["Page header", "Stat card", "Search dropdown", "Date range picker", "Dropdown with search", "Batch bar", "Delete prompt", "Undo toast", "Custom-field filters", "Timeline", "Expandable table", "Option cards", "Reason dialog", "Export dialog", "Settings row"],
+  },
   "empty-states": { Comp: EmptyStatesPattern, uses: ["Empty", "Button"] },
 } as const;
 

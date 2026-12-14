@@ -91,6 +91,12 @@ export const patterns = [
       "Line, donut, bar, scatter and correlation charts in glass cards, light and dark, with the glass modal opening over them.",
   },
   {
+    slug: "records-workflow",
+    name: "Records workflow",
+    description:
+      "A minutes page from the DMS boards: page header, stat cards, grouped search, a date range, batch actions with delete and undo, type filters, history, management table and dialogs.",
+  },
+  {
     slug: "empty-states",
     name: "Empty states",
     description:

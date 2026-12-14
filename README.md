@@ -47,6 +47,8 @@ internal tools: forms, data tables, menus, dialogs, feedback and chat interfaces
 | Overlays     | AlertDialog, Sheet, Drawer, HoverCard                                                                                                                                    |
 | Layout       | AspectRatio, Collapsible, Resizable, ScrollArea, Separator                                                                                                               |
 | Conversation | Bubble, Message, MessageScroller, Marker, Trace, Typing                                                                                                                  |
+| Charts       | LineChart, DonutChart, BarChart, BarList, ScatterChart, CorrelationMatrix, ChartCard, ChartLegend, ChartToggle |
+| Workflow     | SearchDropdown, SearchableDropdown, DateRangePicker, UndoToast, DeletePrompt, ReasonDialog, ExportDialog, BatchBar, StatCard, ExpandableTable, CheckboxGroup, OptionCards, PageHeader, Timeline, SettingsRow, CustomFieldFilters, ReferenceChip |
 
 Each group is also a module you can import on its own:
 
@@ -62,6 +64,7 @@ Each group is also a module you can import on its own:
 | `@scopesky/ui/filter-bar`   | FilterBar                                                    |
 | `@scopesky/ui/overlays`     | Dialogs, sheets, drawers and layout helpers                  |
 | `@scopesky/ui/conversation` | Chat and assistant parts                                     |
+| `@scopesky/ui/workflow`     | Record management: search, ranges, undo, batch, dialogs      |
 | `@scopesky/ui/icons`        | 2,500+ icon components and `<Icon name>`                     |
 | `@scopesky/ui/locale`       | LocaleProvider, English and Arabic text                      |
 | `@scopesky/ui/hooks`        | The hooks the components are built on                        |

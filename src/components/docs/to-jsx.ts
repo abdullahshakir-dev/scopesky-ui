@@ -12,6 +12,7 @@ import * as feedback from "@scopesky/ui/feedback";
 import * as fields from "@scopesky/ui/fields";
 import * as navigation from "@scopesky/ui/navigation";
 import * as overlays from "@scopesky/ui/overlays";
+import * as workflow from "@scopesky/ui/workflow";
 import * as icons from "@scopesky/ui/icons";
 import propsData from "@/lib/props-data.json";
 
@@ -25,6 +26,7 @@ const modules: [string, Record<string, unknown>][] = [
   ["@scopesky/ui/charts", charts],
   ["@scopesky/ui/data", data],
   ["@scopesky/ui/overlays", overlays],
+  ["@scopesky/ui/workflow", workflow],
   ["@scopesky/ui/conversation", conversation],
   ["@scopesky/ui/icons", icons],
 ];

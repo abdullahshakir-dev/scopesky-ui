@@ -14,7 +14,7 @@ const twMerge = extendTailwindMerge({
       animate: [
         "rise", "fade", "pop", "dialog", "toast", "slide-in", "slide-up", "msg-in",
         "shimmer", "float", "rise-up", "rise-item", "rise-scrim", "luma", "ai-shine",
-        "step-pop", "dots", "bub-in", "caret",
+        "step-pop", "dots", "bub-in", "caret", "shake",
       ],
     },
   },

@@ -419,6 +419,7 @@
   --animate-dots: dots 1s var(--ss-ease-standard) infinite;
   --animate-bub-in: bub-in 240ms var(--ss-ease-spring) both;
   --animate-caret: caret-blink 1s steps(1) infinite;
+  --animate-shake: shake 400ms var(--ss-ease-standard);
 }
 
 @keyframes rise {
@@ -497,6 +498,10 @@
 }
 @keyframes caret-blink {
   50% { opacity: 0; }
+}
+@keyframes shake {
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
 }
 
 @layer base {
