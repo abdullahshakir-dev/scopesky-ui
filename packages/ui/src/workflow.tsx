@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   Clock,
   Copy,
@@ -26,6 +25,7 @@ import { cn, copyText, normalizeOptions, type SelectOption } from "./utils.js";
 import { useControllableState, useDismiss } from "./hooks.js";
 import { countNoun, useMessages, type NounForms } from "./locale.js";
 import { Button } from "./button.js";
+import { MonthYearGrid, MonthYearHeader, type CalendarMode } from "./month-year.js";
 import { CheckBoxGlyph, Checkbox, ContentSwitcher, FieldShell, Select, TextArea, TextInput, fieldBox, inputCls, toISODate, type FieldSize } from "./fields.js";
 import { Modal, ModalButton, Notification, Tag } from "./feedback.js";
 import { Breadcrumb, type BreadcrumbItem } from "./navigation.js";
@@ -679,6 +679,7 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
 const monthStart = (d: Date, add = 0) => new Date(d.getFullYear(), d.getMonth() + add, 1);
 /** Placeholder month until the panel opens; today is only read then, never while rendering on the server. */
 const NO_VIEW = new Date(2000, 0, 1);
+const NO_JUMP = { column: 0, mode: "days" } as const;
 const daysBetween = (a: Date, b: Date) => Math.round(Math.abs(day0(b).getTime() - day0(a).getTime()) / 864e5) + 1;
 
 export interface DateRangePickerProps {
@@ -742,6 +743,8 @@ export function DateRangePicker({
   const [today, setToday] = useState(NO_VIEW);
   const [preset, setPreset] = useState("");
   const [focusDay, setFocusDay] = useState<Date | null>(null);
+  /** The column whose days are swapped for the months or years grid. */
+  const [jump, setJump] = useState<{ column: number; mode: CalendarMode }>(NO_JUMP);
   const trigger = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const wrap = useDismiss<HTMLDivElement>(open, () => setOpen(false));
@@ -767,6 +770,7 @@ export function DateRangePicker({
     setB(applied?.to ?? null);
     setHover(null);
     setPreset("");
+    setJump(NO_JUMP);
     const now = day0(new Date());
     setToday(now);
     setView(applied ? monthStart(applied.from) : monthStart(now, months === 2 ? -1 : 0));
@@ -815,78 +819,86 @@ export function DateRangePicker({
   const month = (v: Date, i: number) => {
     const n = new Date(v.getFullYear(), v.getMonth() + 1, 0).getDate();
     const lead = (v.getDay() + 6) % 7;
+    const mode = jump.column === i ? jump.mode : "days";
+    const showMonth = (d: Date) => setView(monthStart(d, -i));
     return (
       <div key={i} className={cn("w-[252px]", i > 0 && "hidden sm:block")}>
-        <div className="mb-1.5 flex h-8 items-center justify-between font-semibold text-heading">
-          <button
-            type="button"
-            aria-label={m.previousMonth}
-            onClick={() => setView(monthStart(view, -1))}
-            className={cn("inline-grid size-7 place-items-center rounded-lg text-ink-2 hover:bg-layer-hover", i > 0 && "invisible")}
-          >
-            <ChevronLeft className="size-4 rtl:rotate-180" />
-          </button>
-          <span className="text-sm" aria-live="polite">
-            {m.months[v.getMonth()]} {v.getFullYear()}
-          </span>
-          <button
-            type="button"
-            aria-label={m.nextMonth}
-            onClick={() => setView(monthStart(view, 1))}
-            className={cn("inline-grid size-7 place-items-center rounded-lg text-ink-2 hover:bg-layer-hover", i < months - 1 && "sm:invisible")}
-          >
-            <ChevronRight className="size-4 rtl:rotate-180" />
-          </button>
-        </div>
-        <div role="grid" className="grid grid-cols-7 gap-y-0.5">
-          {m.weekdaysShort.map((w) => (
-            <span key={w} role="columnheader" className="py-1 text-center text-[11px] text-ink-3">
-              {w}
-            </span>
-          ))}
-          {Array.from({ length: lead }, (_, k) => (
-            <span key={`e${k}`} />
-          ))}
-          {Array.from({ length: n }, (_, k) => {
-            const d = new Date(v.getFullYear(), v.getMonth(), k + 1);
-            const isLo = same(d, lo);
-            const isHi = same(d, hi);
-            const end = isLo || isHi;
-            const inside = !!lo && !!hi && d > lo && d < hi;
-            const off = blocked(d);
-            return (
-              <button
-                key={k}
-                type="button"
-                role="gridcell"
-                data-day={toISODate(d)}
-                aria-selected={end || inside}
-                aria-current={same(d, today) ? "date" : undefined}
-                aria-label={`${k + 1} ${m.months[v.getMonth()]} ${v.getFullYear()}`}
-                tabIndex={same(d, focusDay ?? lo ?? today) ? 0 : -1}
-                disabled={off}
-                onClick={() => pickDay(d)}
-                onMouseEnter={() => a && !b && setHover(d)}
-                onKeyDown={(e) => onDayKey(e, d)}
-                className={cn(
-                  "group relative h-[34px] text-[13px] tabular-nums text-ink focus-visible:z-10 focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus disabled:cursor-not-allowed disabled:text-placeholder",
-                  inside && "bg-info-bg",
-                )}
-              >
-                {end && !(isLo && isHi) && <span aria-hidden className={cn("absolute inset-y-0 bg-info-bg", isLo ? "start-1/2 end-0" : "start-0 end-1/2")} />}
-                <span
+        <MonthYearHeader
+          view={v}
+          mode={mode}
+          onViewChange={showMonth}
+          onModeChange={(next) => {
+            setFocusDay(null);
+            setJump({ column: i, mode: next });
+          }}
+          className="mb-1.5"
+          previousClassName={cn(i > 0 && mode === "days" && "invisible")}
+          nextClassName={cn(i < months - 1 && mode === "days" && "sm:invisible")}
+        />
+        {mode === "days" ? (
+          <div role="grid" className="grid grid-cols-7 gap-y-0.5">
+            {m.weekdaysShort.map((w) => (
+              <span key={w} role="columnheader" className="py-1 text-center text-[11px] text-ink-3">
+                {w}
+              </span>
+            ))}
+            {Array.from({ length: lead }, (_, k) => (
+              <span key={`e${k}`} />
+            ))}
+            {Array.from({ length: n }, (_, k) => {
+              const d = new Date(v.getFullYear(), v.getMonth(), k + 1);
+              const isLo = same(d, lo);
+              const isHi = same(d, hi);
+              const end = isLo || isHi;
+              const inside = !!lo && !!hi && d > lo && d < hi;
+              const off = blocked(d);
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  role="gridcell"
+                  data-day={toISODate(d)}
+                  aria-selected={end || inside}
+                  aria-current={same(d, today) ? "date" : undefined}
+                  aria-label={`${k + 1} ${m.months[v.getMonth()]} ${v.getFullYear()}`}
+                  tabIndex={same(d, focusDay ?? lo ?? today) ? 0 : -1}
+                  disabled={off}
+                  onClick={() => pickDay(d)}
+                  onMouseEnter={() => a && !b && setHover(d)}
+                  onKeyDown={(e) => onDayKey(e, d)}
                   className={cn(
-                    "relative mx-0.5 grid h-full place-items-center rounded-lg transition-colors duration-[70ms]",
-                    end ? "bg-primary font-semibold text-on-color group-hover:bg-primary-hover" : "group-enabled:group-hover:bg-layer-hover",
-                    same(d, today) && !end && "shadow-[inset_0_0_0_1px_var(--accent)]",
+                    "group relative h-[34px] text-[13px] tabular-nums text-ink focus-visible:z-10 focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus disabled:cursor-not-allowed disabled:text-placeholder",
+                    inside && "bg-info-bg",
                   )}
                 >
-                  {k + 1}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  {end && !(isLo && isHi) && <span aria-hidden className={cn("absolute inset-y-0 bg-info-bg", isLo ? "start-1/2 end-0" : "start-0 end-1/2")} />}
+                  <span
+                    className={cn(
+                      "relative mx-0.5 grid h-full place-items-center rounded-lg transition-colors duration-[70ms]",
+                      end ? "bg-primary font-semibold text-on-color group-hover:bg-primary-hover" : "group-enabled:group-hover:bg-layer-hover",
+                      same(d, today) && !end && "shadow-[inset_0_0_0_1px_var(--accent)]",
+                    )}
+                  >
+                    {k + 1}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <MonthYearGrid
+            view={v}
+            mode={mode}
+            min={min}
+            max={max}
+            onViewChange={showMonth}
+            onPick={(d) => {
+              showMonth(d);
+              setJump({ column: i, mode: mode === "years" ? "months" : "days" });
+              if (mode === "months") setFocusDay(min && day0(min) > d ? day0(min) : d);
+            }}
+          />
+        )}
       </div>
     );
   };
@@ -948,6 +960,7 @@ export function DateRangePicker({
                         setA(day0(r.from));
                         setB(day0(r.to));
                         setPreset(p.id);
+                        setJump(NO_JUMP);
                         setView(monthStart(r.from));
                       }}
                       className={cn(

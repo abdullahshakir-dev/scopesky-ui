@@ -20,8 +20,6 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   CircleAlert,
   Clock,
   ChevronUp,
@@ -37,6 +35,7 @@ import {
 import { cn, normalizeOptions, type NormalizedOption, type SelectOption } from "./utils.js";
 import { useControllableState, useDismiss } from "./hooks.js";
 import { formatBytes, useMessages } from "./locale.js";
+import { MonthYearGrid, MonthYearHeader, type CalendarMode } from "./month-year.js";
 
 /* ---------- shared field chrome ---------- */
 
@@ -1159,6 +1158,7 @@ export function Calendar({ value, defaultValue = null, onValueChange, min, max, 
     const b = v ?? new Date();
     return new Date(b.getFullYear(), b.getMonth(), 1);
   });
+  const [mode, setMode] = useState<CalendarMode>("days");
   const today = new Date();
   const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
   const lead = (view.getDay() + 6) % 7;
@@ -1166,49 +1166,53 @@ export function Calendar({ value, defaultValue = null, onValueChange, min, max, 
   const blocked = (d: Date) => (min && d < startOfDay(min)) || (max && d > startOfDay(max));
   return (
     <div className={cn("w-72 rounded-box border border-line bg-layer-2 p-2 shadow-ui-3", className)}>
-      <div className="flex items-center justify-between px-1 pb-2">
-        <button type="button" aria-label={m.previousMonth} onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))} className="inline-flex size-8 items-center justify-center rounded-lg hover:bg-layer-hover rtl:rotate-180">
-          <ChevronLeft className="size-4" />
-        </button>
-        <span className="text-sm font-semibold text-ink" aria-live="polite">
-          {m.months[view.getMonth()]} {view.getFullYear()}
-        </span>
-        <button type="button" aria-label={m.nextMonth} onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))} className="inline-flex size-8 items-center justify-center rounded-lg hover:bg-layer-hover rtl:rotate-180">
-          <ChevronRight className="size-4" />
-        </button>
-      </div>
-      <div role="grid" className="grid grid-cols-7 text-center text-sm">
-        {m.weekdaysShort.map((d) => (
-          <span key={d} role="columnheader" className="py-1 text-xs text-ink-2">
-            {d}
-          </span>
-        ))}
-        {cells.map((d, i) => {
-          if (!d) return <span key={`e${i}`} />;
-          const date = new Date(view.getFullYear(), view.getMonth(), d);
-          const sel = !!v && sameDay(date, v);
-          const isToday = sameDay(date, today);
-          const off = blocked(date);
-          return (
-            <button
-              key={d}
-              type="button"
-              role="gridcell"
-              aria-selected={sel}
-              aria-current={isToday ? "date" : undefined}
-              disabled={off}
-              onClick={() => setV(date)}
-              className={cn(
-                "relative mx-auto inline-flex size-9 items-center justify-center rounded-lg text-ink transition-colors duration-[70ms] hover:bg-hover focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-placeholder disabled:hover:bg-transparent",
-                sel && "bg-primary text-on-color hover:bg-primary-hover",
-                isToday && !sel && "font-semibold text-link after:absolute after:bottom-1 after:size-1 after:rounded-full after:bg-link",
-              )}
-            >
+      <MonthYearHeader view={view} mode={mode} onViewChange={setView} onModeChange={setMode} className="px-1 pb-2" />
+      {mode === "days" ? (
+        <div role="grid" className="grid grid-cols-7 text-center text-sm">
+          {m.weekdaysShort.map((d) => (
+            <span key={d} role="columnheader" className="py-1 text-xs text-ink-2">
               {d}
-            </button>
-          );
-        })}
-      </div>
+            </span>
+          ))}
+          {cells.map((d, i) => {
+            if (!d) return <span key={`e${i}`} />;
+            const date = new Date(view.getFullYear(), view.getMonth(), d);
+            const sel = !!v && sameDay(date, v);
+            const isToday = sameDay(date, today);
+            const off = blocked(date);
+            return (
+              <button
+                key={d}
+                type="button"
+                role="gridcell"
+                aria-selected={sel}
+                aria-current={isToday ? "date" : undefined}
+                disabled={off}
+                onClick={() => setV(date)}
+                className={cn(
+                  "relative mx-auto inline-flex size-9 items-center justify-center rounded-lg text-ink transition-colors duration-[70ms] hover:bg-hover focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:text-placeholder disabled:hover:bg-transparent",
+                  sel && "bg-primary text-on-color hover:bg-primary-hover",
+                  isToday && !sel && "font-semibold text-link after:absolute after:bottom-1 after:size-1 after:rounded-full after:bg-link",
+                )}
+              >
+                {d}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <MonthYearGrid
+          view={view}
+          mode={mode}
+          min={min}
+          max={max}
+          onViewChange={setView}
+          onPick={(d) => {
+            setView(d);
+            setMode(mode === "years" ? "months" : "days");
+          }}
+        />
+      )}
     </div>
   );
 }

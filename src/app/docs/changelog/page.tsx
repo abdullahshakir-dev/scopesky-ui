@@ -5,6 +5,14 @@ export const metadata: Metadata = { title: "Changelog" };
 
 const releases = [
   {
+    version: "4.5.0",
+    date: "26 December 2026",
+    notes: [
+      "DatePicker, Calendar and DateRangePicker: the month and the year in the header are now buttons. They open a grid of months or of twelve years, so a day years ago takes four clicks. Months and years outside min and max are disabled, and the arrow keys move through the grid.",
+      "Locale: chooseMonth, chooseYear, previousYear, nextYear, previousYears and nextYears, in English and Arabic.",
+    ],
+  },
+  {
     version: "4.4.0",
     date: "14 December 2026",
     notes: [

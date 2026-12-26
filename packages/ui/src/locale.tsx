@@ -66,6 +66,13 @@ export interface Messages {
   weekdaysShort: readonly string[];
   previousMonth: string;
   nextMonth: string;
+  chooseMonth: string;
+  chooseYear: string;
+  previousYear: string;
+  nextYear: string;
+  /** The arrows of the years grid, which shows twelve at a time. */
+  previousYears: string;
+  nextYears: string;
   openCalendar: string;
   datePlaceholder: string;
   timePlaceholder: (hour12: boolean) => string;
@@ -296,6 +303,12 @@ export const enMessages: Messages = {
   weekdaysShort: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
   previousMonth: "Previous month",
   nextMonth: "Next month",
+  chooseMonth: "Choose month",
+  chooseYear: "Choose year",
+  previousYear: "Previous year",
+  nextYear: "Next year",
+  previousYears: "Previous 12 years",
+  nextYears: "Next 12 years",
   openCalendar: "Open calendar",
   datePlaceholder: "dd/mm/yyyy",
   timePlaceholder: () => "hh:mm",
@@ -488,6 +501,12 @@ export const arMessages: Messages = {
   weekdaysShort: ["ن", "ث", "ر", "خ", "ج", "س", "ح"],
   previousMonth: "الشهر السابق",
   nextMonth: "الشهر التالي",
+  chooseMonth: "اختر الشهر",
+  chooseYear: "اختر السنة",
+  previousYear: "السنة السابقة",
+  nextYear: "السنة التالية",
+  previousYears: "السنوات الـ 12 السابقة",
+  nextYears: "السنوات الـ 12 التالية",
   openCalendar: "فتح التقويم",
   datePlaceholder: "يوم/شهر/سنة",
   timePlaceholder: () => "س:د",

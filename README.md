@@ -964,7 +964,7 @@ import { ComboBox } from "@scopesky/ui/fields";
 
 #### Date picker
 
-Pick a single date or a date range from a calendar. Date pickers let people type a date or pick one from a calendar. Use the range type for start and end dates. In RTL the calendar switches to Arabic month names.
+Pick a single date or a date range from a calendar. Date pickers let people type a date or pick one from a calendar. Use the range type for start and end dates. Press the month or the year in the calendar header to jump straight to another one. In RTL the calendar switches to Arabic month names.
 
 **Use it for:** Dates close to today: appointments, bookings, deadlines; Ranges: report periods, leave requests.
 

@@ -1184,6 +1184,108 @@
    "description": ""
   }
  ],
+ "MonthYearHeader": [
+  {
+   "name": "view",
+   "type": "Date",
+   "default": "",
+   "required": true,
+   "description": "Any day in the month on show."
+  },
+  {
+   "name": "mode",
+   "type": "'days' | 'months' | 'years'",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "onViewChange",
+   "type": "(view: Date) => void",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "onModeChange",
+   "type": "(mode: CalendarMode) => void",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "previousClassName",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "nextClassName",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
+ "MonthYearGrid": [
+  {
+   "name": "view",
+   "type": "Date",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "mode",
+   "type": "'months' | 'years'",
+   "default": "",
+   "required": true,
+   "description": ""
+  },
+  {
+   "name": "onViewChange",
+   "type": "(view: Date) => void",
+   "default": "",
+   "required": true,
+   "description": "Arrow keys moved to another month or year."
+  },
+  {
+   "name": "onPick",
+   "type": "(view: Date) => void",
+   "default": "",
+   "required": true,
+   "description": "A month or year was chosen; `view` is its month."
+  },
+  {
+   "name": "min",
+   "type": "Date",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "max",
+   "type": "Date",
+   "default": "",
+   "required": false,
+   "description": ""
+  },
+  {
+   "name": "className",
+   "type": "string",
+   "default": "",
+   "required": false,
+   "description": ""
+  }
+ ],
  "FieldShell": [
   {
    "name": "id",
